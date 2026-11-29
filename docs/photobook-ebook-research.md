@@ -31,7 +31,7 @@ If we build an eBook photobook titled _**Infinite Systems**_ (outputting a PDF f
     - The ledger records stable movement, spread, page, asset, and fragment IDs; asset `sourceSha256` revisions; locks/bans/pins; and approval provenance. A logical `assetId` survives Lightroom re-export, while `sourceSha256` identifies the exact byte revision.
     - `book-sync` and `book-orchestrate` write **candidate proposals only** (under `.cache/book-runs/<runId>/`). Only explicit human promotion (`book-apply --plan <id>`) updates `book/sequence.yaml` after full schema and invariant validation.
 4. **Canonical Visual Identity for _Infinite Systems_:**
-    - **Macro-Structure — _The Four-Movement Chiaroscuro Envelope_ (`B&W` $\to$ `Color` $\to$ `Color` $\to$ `B&W`):**
+    - **Macro-Structure — _The Four-Movement Chiaroscuro Envelope_** (`B&W` $\to$ `Color` $\to$ `Color` $\to$ `B&W`):
         1. `SYS.01 // THRESHOLD` (`modality: 'bw'`): Nocturnal transit and chiaroscuro threshold (drawn from `p1` + `p5/DSCF9004-3.jpg`).
         2. `SYS.02 // KINEMATICS` (`modality: 'color'`): Daylight/twilight street choreography and kinetic confrontation (drawn from high/mid-luma `p2`, `p3`, `p5-color`).
         3. `SYS.03 // PHANTOM` (`modality: 'color'`): Nocturnal sodium/neon specters and urban surveillance (drawn from low-key `p4`, `p2`, `p5-color`).
@@ -115,7 +115,7 @@ An audit of `assets/img/p1` through `assets/img/p6` using `sips`, `exiftool`, `s
 | `p6`    | _HYPERSTARS SUCKED INTO THE HYPERMASSIVE_              |             32 |               11 |         `32 / 0`         |       `4 / 11 / 17`        |              70 |        43 |                    2 |           32.0 MB |
 | **All** | **Unified Eligible Pool (`p1`–`p6` `index.md`)**       |        **127** | **12 (Ignored)** |      **`51 / 76`**       |     **`22 / 38 / 67`**     |         **122** |    **43** |               **10** |      **201.0 MB** |
 
-_(`*Note on p5`: 12 of 13 sequenced frames in `p5` are color, while 1 frame—`assets/img/p5/DSCF9004-3.jpg`, the opener self-portrait in a white helmet—is a warm-tinted monochrome image with 95th-percentile RGB channel delta $P_{95} = 11$ and mean channel delta $6.1$, documented in `assets/img/p5/commentary.json` as `"Monochrome, high-grain self-portrait"`.)\_
+(`*Note on p5`: 12 of 13 sequenced frames in `p5` are color, while 1 frame—`assets/img/p5/DSCF9004-3.jpg`, the opener self-portrait in a white helmet—is a warm-tinted monochrome image with 95th-percentile RGB channel delta $P_{95} = 11$ and mean channel delta $6.1$, documented in `assets/img/p5/commentary.json` as `"Monochrome, high-grain self-portrait"`.)
 
 #### Key Material Findings (127 Eligible Pool Photographs)
 
@@ -345,7 +345,7 @@ The title _**Infinite Systems**_ unifies the subject matter of the photographs w
 
 1. **Thematic Layer (Within the Frames):** Across `p1`–`p6`, solitary human figures are caught inside vast, impersonal urban, transit, historical, and physical systems—BART transit cars, concrete overpasses, fogged glass, neon grids, state history (`p2`), spectral urban surveillance (`p4`), and gravitational collapse (`p6`).
 2. **Methodological Layer (The Book Engine):** The monograph itself is an emergent trajectory through a modality-partitioned combinatorial state space (`1,275` B&W pairs + `2,850` Color pairs) governed by CIELAB colorimetry, respiratory luminance cycles, gaze vectors, and Hamiltonian transition energy.
-3. **Canonical Macro-Architecture — _The Four-Movement Chiaroscuro Envelope_ (`B&W` $\to$ `Color` $\to$ `Color` $\to$ `B&W`):**
+3. **Canonical Macro-Architecture — _The Four-Movement Chiaroscuro Envelope_** (`B&W` $\to$ `Color` $\to$ `Color` $\to$ `B&W`):
     - To honor the strict `51 B&W / 76 Color` separation while creating a unified dramatic arc across all 127 frames, the book is locked to four movements separated by two silent `#070709` phase-reset spreads:
         - **`SYS.01 // THRESHOLD` (`modality: 'bw'`):** Opens in austere B&W chiaroscuro (drawn from `p1` and the neutralized self-portrait `p5/DSCF9004-3.jpg`), establishing the solitary observer descending into the urban transit system.
         - _[Chromatic Ignition Phase Reset: 1 blank `#070709` spread before `SYS.02`]_

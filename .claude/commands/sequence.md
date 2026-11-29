@@ -187,6 +187,6 @@ publication standards:
       (collision-checked against its neighbor, swapped in for the previous grid
       point when needed). Tick marks stay at full resolution.
     - Figure 3 shortens breath tags when column slot width $< 55\text{px}$
-      (`[INH]`, `[EXH]`, `[GRD]`) and rounds CIELAB $(a^_, b^_)$ coordinates to
+      (`[INH]`, `[EXH]`, `[GRD]`) and rounds CIELAB $(a^{\ast}, b^{\ast})$ coordinates to
       integers for dense galleries ($N \ge 16$).
     - Keep graphics and formal reports emoji-free.
