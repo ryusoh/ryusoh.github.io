@@ -56,8 +56,9 @@ The user, other agents, and background sessions edit this tree concurrently.
 ## Quality bar for every change
 
 1. **The CI gate is `make precommit-fix`** (Prettier, ESLint `--max-warnings=0`,
-   Stylelint, `tsc`, `dependency-cruiser`, `thinking-check`, `sync-check`,
-   `bot-pr-check`, and the full Jest suite + coverage). Use `make gate`
+   Stylelint, `tsc`, `dependency-cruiser`, `design-check`, `thinking-check`,
+   `sync-check`, `bot-pr-check`, and the full Jest suite + coverage). Use
+   `make gate`
    (`check` + `test`, no auto-fix or staging) while iterating; open a PR only
    on a green `make precommit-fix`. A red gate on an unchanged tree stays red —
    change something before rerunning (`node scripts/gate-guard.js snapshot`,
@@ -94,6 +95,9 @@ The user, other agents, and background sessions edit this tree concurrently.
 
 ## Visual changes
 
+Read `DESIGN.md` before changing UI, CSS, or visual styling — it defines the
+repo's void-black hardboiled palette, `Syne` + `Glow Sans SC Extended`
+typography, `--gallery-block-gap` spacing, breakpoints, and motion conventions.
 Unit tests cannot see colour, transparent edges, alignment, canvas/WebGL
 ambient effects, cursors, animations, or layout. Report objectively verifiable
 facts (an `aria-label`, contrast ratio, DOM attribute, passing test) and leave
@@ -129,6 +133,7 @@ aesthetic judgment to the human. Open any PR whose payoff is visual as a
 | JS strict type check (whitelist)               | `make type` / `npx tsc -p jsconfig.json`           |
 | Generated-commands freshness check             | `make sync-check`                                  |
 | Dependency-structure gate (no circular deps)   | `make depcheck`                                    |
+| Validate DESIGN.md tokens & contrast           | `make design-check`                                |
 | Stream-of-consciousness scan                   | `make thinking-check`                              |
 | Bot commit hygiene gate                        | `make bot-pr-check`                                |
 | Mutation testing (informational, non-blocking) | `make mutate-js`                                   |
@@ -148,8 +153,8 @@ aesthetic judgment to the human. Open any PR whose payoff is visual as a
   rehearse the block locally with the same flags.
 - **Gates (`docs/gates.md`):** `make lint-js` caps ESLint `complexity` at 20
   (`eslint-suppressions.json` is frozen at `{}`); `make test` enforces the
-  coverage floor in `jest.config.cjs`; `make lint` runs `make depcheck`;
-  `make mutate-js` is informational only.
+  coverage floor in `jest.config.cjs`; `make lint` runs `make depcheck` and
+  `make design-check`; `make mutate-js` is informational only.
 - **Testing gotchas (`docs/testing-notes.md`):** Jest runs silent
   (`console.log` prints nothing), `window.location` is non-configurable in
   jsdom, throwing getters are silently bypassed, and `vm`-context timers behave

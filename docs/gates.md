@@ -42,6 +42,19 @@ Vendor code (`js/vendor/`, `*.min.js`) is excluded from the graph, mirroring
 The same check also runs as the `dependency-cruiser` pre-commit hook in
 `.pre-commit-config.yaml`.
 
+## Design-system gate (`make design-check`)
+
+`make lint` (and therefore `make check` and `make gate`) runs `make design-check`,
+which validates `DESIGN.md` via `@google/design.md` (`./node_modules/.bin/designmd lint DESIGN.md`,
+falling back to `./scripts/run-npx.sh -y @google/design.md lint DESIGN.md`). It
+enforces alpha schema structure, token reference integrity, zero orphaned tokens,
+and WCAG contrast across component color pairs.
+
+The same check runs as the path-scoped `design-md-lint` hook (`files: '^DESIGN\.md$'`,
+`stages: [pre-commit, manual]`) in `.pre-commit-config.yaml`, so non-`DESIGN.md`
+commits skip it while `make precommit-fix` and CI validate `DESIGN.md` whenever
+present.
+
 ## Stream-of-consciousness gate (`make thinking-check`)
 
 `make thinking-check` runs `scripts/check-thinking-comments.js`, a deterministic

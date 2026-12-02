@@ -1,4 +1,4 @@
-.PHONY: help hooks precommit precommit-fix gate update-hooks fmt-check fmt lint lint-js lint-css lint-md markdownlint-fix depcheck lint-fix type check fix test mutate-js sync-check sync-pages sync-pages-check thinking-check bot-pr-check images thumbhashes assets page extract ledger-sync ledger-stats ledger-longitudinal ledger-montage ledger-critique gaze-models fonts sync-mirror mirror-check china-probe book-inventory book-validate book-plan book-apply book-orchestrate book book-preview book-proof book-preflight book-repro
+.PHONY: help hooks precommit precommit-fix gate update-hooks fmt-check fmt lint lint-js lint-css lint-md markdownlint-fix depcheck design-check lint-fix type check fix test mutate-js sync-check sync-pages sync-pages-check thinking-check bot-pr-check images thumbhashes assets page extract ledger-sync ledger-stats ledger-longitudinal ledger-montage ledger-critique gaze-models fonts sync-mirror mirror-check china-probe book-inventory book-validate book-plan book-apply book-orchestrate book book-preview book-proof book-preflight book-repro
 
 NPX ?= ./scripts/run-npx.sh
 PRETTIER_CACHE := --cache --cache-location node_modules/.cache/prettiercache
@@ -13,7 +13,8 @@ help:
 	@echo "  update-hooks  pre-commit autoupdate for hook repos"
 	@echo "  fmt-check     Run Prettier in check mode"
 	@echo "  fmt           Apply Prettier formatting"
-	@echo "  lint          Run JS/CSS/MD lint (ESLint/Stylelint/markdownlint/box-align/latex-fix) + dependency-structure gate"
+	@echo "  lint          Run JS/CSS/MD lint (ESLint/Stylelint/markdownlint/box-align/latex-fix) + depcheck + design-check"
+	@echo "  design-check  Validate DESIGN.md tokens and WCAG contrast"
 	@echo "  lint-fix      Apply ESLint/Stylelint/Markdown auto-fixes"
 	@echo "  markdownlint-fix Auto-fix Markdown Unicode boxes, LaTeX, and lint rules"
 	@echo "  type          JS strict type check (tsc --checkJs on whitelist)"
@@ -136,7 +137,15 @@ lint-md:
 	@python3 tools/check_md_latex.py
 	@$(NPX) -y markdownlint-cli2@0.22.0 --config .markdownlint.json "**/*.md" "#node_modules/**" "#**/node_modules/**" "#venv/**" "#.venv/**" "#.claude/**" "#.gemini/**" "#.qwen/**" "#.stryker-tmp/**" "#reports/**" "#.agents/state/**" "#contact-sheets/**" "#contact-sheet-ledger/**" "#.cache/**"
 
-lint: lint-js lint-css lint-md depcheck
+lint: lint-js lint-css lint-md depcheck design-check
+
+design-check:
+	@# Validate DESIGN.md structure, token references, and WCAG contrast.
+	@if [ -x ./node_modules/.bin/designmd ]; then \
+		./node_modules/.bin/designmd lint DESIGN.md; \
+	else \
+		$(NPX) -y @google/design.md lint DESIGN.md; \
+	fi
 
 # Dependency-structure gate: no circular imports. Rules: .dependency-cruiser.cjs
 # (alias-resolution stub: .dependency-cruiser.webpack.cjs — see its header for
