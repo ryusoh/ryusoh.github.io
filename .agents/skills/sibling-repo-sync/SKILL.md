@@ -28,28 +28,32 @@ drift).
 - **`~/dev/fund`** — static vanilla-JS/CSS dashboard + Python data pipeline;
   default branch **`main`**. CI gate: `make precommit-fix` (format + lint +
   JS/Python tests + `.pre-commit-config.yaml` hooks incl. eslint
-  `--max-warnings=0`); `make verify` adds mypy/bandit/sync-check but skips
-  pre-commit hooks, so it is no substitute. Import aliases via import map
-  (`@js/*`); `data/` is pipeline-generated (regenerate, leave unedited);
-  complexity ratchet via `eslint-suppressions.json` + Python `xenon`. PR
-  diff-coverage collects only from `js/**/*.js`. Heavy images are CSS
-  `background:` sites (use `image-set()` rather than `<picture>`); `sharp` is a
-  devDependency. `~/dev/fund/scripts/agents/check_commit_message.py` +
-  `commit-lint.yml` gate PR titles (`type(scope): summary`, lower-case scope
-  `[a-z0-9._/-]`, ≤ 72 chars) — keep those fund-only when porting back here.
+  `--max-warnings=0`, `make design-check` for `DESIGN.md`); `make verify` adds
+  mypy/bandit/sync-check but skips pre-commit hooks, so it is no substitute.
+  Import aliases via import map (`@js/*`); `data/` is pipeline-generated
+  (regenerate, leave unedited); complexity ratchet via
+  `eslint-suppressions.json` + Python `xenon`. PR diff-coverage collects only
+  from `js/**/*.js`. Heavy images are CSS `background:` sites (use `image-set()`
+  rather than `<picture>`); `sharp` is a devDependency.
+  `~/dev/fund/scripts/agents/check_commit_message.py` + `commit-lint.yml` gate
+  PR titles (`type(scope): summary`, lower-case scope `[a-z0-9._/-]`,
+  ≤ 72 chars) — keep those fund-only when porting back here.
 - **`~/dev/anki`** — JS + Python Anki addons; no `.pre-commit-config.yaml`. CI
   gate: `make precommit SKIP=1` (`fmt-check lint typecheck-js quality-py check
-sync-check thinking-check bot-pr-check`); `precommit-fix` with `YOLO=1`/
-  `MSG=` runs `git add -A`. Aliases via `package.json` `imports` (`#js/*`,
-  `#ui/*`). Addon dirs are real Python packages (`__init__.py` present —
-  import-linter works). Has generated `data/anki/`, Conventional Commits, and
-  `sharp` devDependency; heavy site images are CSS backgrounds
-  (`assets/backgrounds/*`, `mobile_bg.jpg`), while addon PNGs ship to desktop.
-  Jest runs under `review_heatmap/tests/`; scoped Python tests run from repo
-  root (`conftest.py` mocks `aqt`/`anki`) via `make test-py SUITE=<addon>/tests`
-  or `make test-addon ADDON=<dir>`. Durable guidance: `AGENTS.md`,
-  `docs/lint-and-quality.md`, `docs/gotchas.md`. Leave pre-existing unrelated
-  dead CSS refs untouched.
+sync-check thinking-check bot-pr-check`, with `lint` including `design-check`
+  inside `VERIFY_GATE`); `precommit-fix` with `YOLO=1`/`MSG=` runs `git add -A`.
+  Aliases via `package.json` `imports` (`#js/*`, `#ui/*`). Addon dirs are real
+  Python packages (`__init__.py` present — import-linter works). Has generated
+  `data/anki/`, Conventional Commits, and `sharp` devDependency; heavy site
+  images are CSS backgrounds (`assets/backgrounds/*`, `mobile_bg.jpg`), while
+  addon PNGs ship to desktop. Jest runs under `review_heatmap/tests/`; scoped
+  Python tests run from repo root (`conftest.py` mocks `aqt`/`anki`) via
+  `make test-py SUITE=<addon>/tests` or `make test-addon ADDON=<dir>`;
+  `xenon --max-average A` (`complexity-py`) scans all of `$(PY_ALL)` excluding
+  vendored dirs. `tests/test_docs_liquid_guard.py` scans tracked
+  `git ls-files "*.md"`, so check untracked `.md` files directly before
+  staging. Durable guidance: `AGENTS.md`, `docs/lint-and-quality.md`,
+  `docs/gotchas.md`. Leave pre-existing unrelated dead CSS refs untouched.
 - **`~/dev/networking`** — JS + Python; no `.pre-commit-config.yaml`. CI gate:
   `make precommit` (on macOS: `make precommit-docker`, because raw-socket tests
   fail on host; host `make test-py`/`lint`/`thinking-check` need
@@ -69,9 +73,11 @@ sync-check thinking-check bot-pr-check`); `precommit-fix` with `YOLO=1`/
 ## Process
 
 Delegate one subagent per sibling repo to research, edit, and run scoped fast
-checks in parallel, **but serialize/stagger the final full-repo CI-parity gate
-(one repo at a time) to avoid CPU oversubscription on the shared host**. Brief
-each with:
+checks in parallel, **but serialize `npm install` / uncached `npx` calls
+(shared `~/.npm` cache lock) and the final full-repo CI-parity gate (one repo
+at a time) to avoid cache-lock hangs and CPU oversubscription on the shared
+host**. When installing npm devDependencies, pass `--prefer-offline --no-audit
+--no-fund` with a bounded timeout. Brief each with:
 
 1. **Reference implementation:** concrete files in `~/dev/ryusoh.github.io`
    carrying the pattern (config, Makefile target, hook, doc).

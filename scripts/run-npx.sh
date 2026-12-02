@@ -45,8 +45,20 @@ if ! command -v npx >/dev/null 2>&1; then
     exit 0
 fi
 
+_exec_npx() {
+    local arg
+    for arg in "$@"; do
+        case "$arg" in
+            -|/dev/stdin|--stdin|--stdin-filepath|--stdin-filepath=*)
+                exec npx --loglevel=error "$@"
+                ;;
+        esac
+    done
+    exec npx --loglevel=error "$@" </dev/null
+}
+
 if [ "${FORCE_NPX:-0}" = "1" ]; then
-    exec npx --loglevel=error "$@"
+    _exec_npx "$@"
 fi
 
 HOST=${NPM_REGISTRY_HOST:-registry.npmjs.org}
@@ -72,4 +84,4 @@ if [ "$?" -ne 0 ]; then
     exit 0
 fi
 
-exec npx --loglevel=error "$@"
+_exec_npx "$@"
