@@ -1,5 +1,8 @@
 # Research: Image Loading Performance Optimization
 
+> **Archived performance investigation (all 7 roadmap optimizations shipped).** For the active
+> image and page build pipeline specification, see [`page-generation-pipeline.md`](../page-generation-pipeline.md).
+
 ## 1. Research Question
 
 How can we further improve the performance, bandwidth efficiency, Largest

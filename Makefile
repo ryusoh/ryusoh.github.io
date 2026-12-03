@@ -286,7 +286,7 @@ gaze-models:
 fonts:
 	@python3 tools/subset_fonts.py
 
-# Photobook eBook pipeline (docs/photobook-ebook-research.md)
+# Photobook eBook pipeline (docs/photobook.md)
 book-inventory:
 	@node scripts/book.mjs inventory
 

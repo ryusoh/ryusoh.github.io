@@ -3,7 +3,7 @@
 **Status:** layers 0 and 1 landed 2026-10-12 (`scripts/contact-sheet.mjs`:
 `--critique`, `--montage`, `--resolve`); per-frame deep critique (layer 2)
 remains open.
-**Parent:** `docs/photography-growth-infrastructure-research.md` §2 Proposal 3,
+**Parent:** `docs/research/photography-growth-infrastructure-research.md` §2 Proposal 3,
 §6 WO 4. Consumes the ledger output convention in
 `docs/contact-sheet-ledger-design.md`.
 
@@ -28,7 +28,7 @@ is a long-horizon empirical map of the _punctum_.
        verdict. The log must record independent judgments, or it measures
        suggestion-compliance instead of taste. Same independent-judgments
        methodology as the deferred gaze calibration agenda
-       (`docs/gaze-vector-action-items.md` §6).
+       (`docs/research/gaze-vector-action-items.md` §6).
 - Backlog-friendly: runs over the existing ledger slugs immediately.
 
 ### D2 — Two directions, both logged

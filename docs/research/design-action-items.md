@@ -1,6 +1,9 @@
 # Design action items — ranked, keep/ditch, delegation-ready
 
-Companion to `docs/design-research.md` (read it first — it contains the _why_;
+> **Archived work-order list (all items completed or ditched).** For the canonical visual and
+> design system specification, see [`DESIGN.md`](../../DESIGN.md).
+
+Companion to `docs/research/design-research.md` (read it first — it contains the _why_;
 this file is the _what_). Hardboiled/tabloid/evidence-file aesthetic on a
 Swiss-precise structure.
 

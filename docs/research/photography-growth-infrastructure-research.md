@@ -1,5 +1,10 @@
 # Research: Long-Term, Compounding Infrastructure for Photographic Growth
 
+> **Archived 2026-10-11 findings document.** Active living specs extracted from this research
+> live in [`contact-sheet-ledger-design.md`](../contact-sheet-ledger-design.md),
+> [`critique-calibration-design.md`](../critique-calibration-design.md),
+> [`archive-protocol.md`](../archive-protocol.md), and [`practice-strategy.md`](../practice-strategy.md).
+
 **Status:** findings document (research only — no code changed)
 **Date:** 2026-10-11
 **Scope:** what infrastructure — in this repo or alongside the practice — could

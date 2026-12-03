@@ -1,5 +1,9 @@
 # Research: Photobook eBook (PDF) Generation & Long-Term Management Architecture
 
+> **Archived research & work-order log.** For the current living photobook specification
+> (including the `210 × 260 mm` portrait monograph format and verified CLI/profile details),
+> see [`docs/photobook.md`](../photobook.md).
+
 **Status:** consolidated architecture & design specification (2026-11-17)
 **Scope:** End-to-end architecture, agentic orchestration (Rich Sutton's _The Bitter Lesson_), monochrome vs. color modality partitioning, visual design & spread layout specification for _Infinite Systems_, rendering toolchain evaluation, color/resolution physics, and long-term editorial maintenance for compiling the 127 sequenced photographs of `ryusoh.github.io` (`p1`–`p6`) into a publication-grade digital eBook PDF.
 
@@ -53,7 +57,7 @@ Source photographs, authentic text, rights information, and human taste decision
 
 Editorial review uses a **two-tier preview**: an immediate interactive estimate for candidate editing, followed by an authoritative Typst/QPDF render rasterized back into the interface. Both consume the same canonical layout IR and display its revision/hash. Preview builds remain derived candidates; viewing never approves a ledger change, and export requires the reviewed PDF and preflight report to match the same final artifact hash (§7.3).
 
-![Authority boundaries in the ebook orchestration system](assets/photobook-ebook-review/orchestration-boundaries.png)
+![Authority boundaries in the ebook orchestration system](../assets/photobook-ebook-review/orchestration-boundaries.png)
 
 | Boundary                  | May write                                                               | Must never do                                                                |
 | ------------------------- | ----------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
@@ -142,7 +146,7 @@ An audit of `assets/img/p1` through `assets/img/p6` using `sips`, `exiftool`, `s
     - **114 of 127 eligible JPEGs** have a long edge of **`2048 px`** (`109` at `2048 × 1365` and `5` at `2048 × 1364`); **5** are higher-resolution exports (`3079–6240 px` long edge in `p3`/`p5`); and **8** are lower-resolution crops (`910–2047 px` long edge).
     - At the locked **`300 × 200 mm`** page trim (`0 mm` bleed), a `2048 × 1365 px` frame yields **173.355 PPI** (and higher for `82%`, `74%`, and `55%` inset plates: **211.4 PPI**, **234.3 PPI**, and **315.2 PPI**, respectively). Because _Infinite Systems_ is explicitly scoped as a **digital eBook PDF** rather than an offset print run ([Blurb Image Quality Checklist](https://www.blurb.com/blog/image-quality-checklist/)), `2048 × 1365 px` provides native Retina/4K screen fidelity without upscaling. The arithmetic in this subsection is reproducible with `python3 docs/assets/photobook-ebook-review/calculate_metrics.py`.
 
-    ![Effective resolution of 2048 × 1365 px sources at candidate page sizes](assets/photobook-ebook-review/effective-resolution.png)
+    ![Effective resolution of 2048 × 1365 px sources at candidate page sizes](../assets/photobook-ebook-review/effective-resolution.png)
 
 5. **Mixed ICC Color Profiles (`sRGB` + `Display P3`)**:
     - Among the 127 eligible JPEGs, **117 carry `sRGB IEC61966-2.1`** and **10 carry Apple `Display P3` ICC profiles** (`p1`: 2, `p2`: 2, `p4`: 1, `p5`: 3, `p6`: 2). Preserving embedded ICC profiles in the `display` profile ensures the Display P3 color photographs retain their wide-gamut saturation in color-managed PDF viewers.

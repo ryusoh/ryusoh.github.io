@@ -1,5 +1,8 @@
 # Research: Forensic Critique of `book/photobook.typ` & Frontier Industrial-Grade Photobook Design
 
+> **Archived 2026-11-17 forensic visual critique & work orders.** For the current living
+> photobook specification, see [`docs/photobook.md`](../photobook.md).
+
 **Date:** 2026-11-17
 **Scope:** Visual and editorial design audit of [`book/photobook.typ`](file:///Users/lz/dev/ryusoh.github.io/book/photobook.typ), [`scripts/book/layout.mjs`](file:///Users/lz/dev/ryusoh.github.io/scripts/book/layout.mjs), [`scripts/book/optimize.mjs`](file:///Users/lz/dev/ryusoh.github.io/scripts/book/optimize.mjs), and `.cache/book-runs/proofs/display/page-001.png`–`page-157.png`, paired with primary-source research into museum-tier contemporary photobook design (**MACK**, **Steidl**, **VOID**, **Fw:Books**, **Akio Nagasawa / Super Labo**, **Chose Commune**, **Loose Joints**) and **Typst `v0.15.1`** vector/grid primitives.
 

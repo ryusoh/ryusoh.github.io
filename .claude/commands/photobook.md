@@ -7,8 +7,7 @@ argument-hint: '[subcommand, e.g. inventory | validate | plan | orchestrate | re
 
 Manage the _Infinite Systems_ digital eBook photobook
 (`dist/infinite-systems-display.pdf` and `dist/infinite-systems-screen.pdf`) via
-`scripts/book.mjs` and the governing specification in
-`docs/photobook-ebook-research.md`.
+`scripts/book.mjs` and the governing specification in `docs/photobook.md`.
 
 ## Authority & Safety Invariants
 

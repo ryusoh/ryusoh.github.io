@@ -1,5 +1,8 @@
 # Infinite Systems: Closing the Gap to Benchmark Photobook Design
 
+> **Archived 2026-11-17 benchmark editorial review.** For the current living photobook
+> specification, see [`docs/photobook.md`](../photobook.md).
+
 **Research report — 17 November 2026**
 **Scope:** visual and editorial review of the current 164-page display/screen PDFs, compared with documented practices behind Magnum-associated and comparable photobooks. This is an artifact review, not a claim that Magnum has a single visual style or that aesthetic quality can be reduced to a score.
 
@@ -15,7 +18,7 @@ The recommended way to close the gap is to produce **three competing maquettes**
 
 This review examined both compiled PDFs, complete contact sheets, representative rasterized pages, the sequence ledger, and the compiled layout IR. The display and screen editions each contain **164 pages, 127 plates, and 73 spreads** at **210 × 260 mm**, with no bleed recorded in the audited layout. The 73 spreads comprise 33 symmetric diptychs, 11 asymmetric diptychs, 10 diagonal offsets, 10 monoliths, and 9 monolith-plus-epigraph arrangements. Across the plates, 88 use `inset-74`, 24 use `inset-82`, 11 use `inset-55`, and four carry the nominal `full-bleed` label. [Layout audit](kimi-cite://text?path=%2FUsers%2Flz%2Fdev%2Fryusoh.github.io%2F.cache%2Fbook-runs%2Fmagnum-review%2Flayout-audit.json&text=%22spreadLayouts%22 'citation')
 
-![Representative pages from the current display PDF, including the cover, movement divider, epigraph, diptychs, offsets, closing plate, and telemetry colophon.](assets/photobook-magnum-review/current-design-evidence.jpg)
+![Representative pages from the current display PDF, including the cover, movement divider, epigraph, diptychs, offsets, closing plate, and telemetry colophon.](../assets/photobook-magnum-review/current-design-evidence.jpg)
 
 The montage makes the current design's underlying proposition visible: dark architectural framing, a small technical information layer, isolated cinematic photographs, and recurrent numerical or systematic annotation. It also shows why the review must distinguish **design consistency** from **editorial necessity**. A repeated margin, folio, or symmetrical pairing can create a stable field for difficult images; equally, it can make unrelated photographs feel like interchangeable instances of a template. The PDF evidence identifies where that question is most urgent, but cannot settle it. No physical dummy, paper sample, bound opening, press proof, or external reader panel was available, so material and reader-response conclusions remain hypotheses rather than observed facts.
 
@@ -78,7 +81,7 @@ The highest-priority risks sit upstream of graphic refinement. If the wrong edit
 | **P1 — material coherence**      | Paper, binding, opening resistance, shadow reproduction, page-turn sound, and the relationship between dark fields and reflected light remain unverified.                                     | Produce a bound or faithfully assembled physical dummy and representative dark/image proofs on candidate stocks.                                                | A physical-proof review covering opening, show-through, glare, shadow separation, and sequence rhythm.                       |
 | **P2 — small information layer** | Small folios, technical labels, cover metadata, and index typography may read differently at actual size than in a scaled contact sheet.                                                      | Compare two or three actual-size hierarchy treatments rather than imposing an arbitrary point-size mandate.                                                     | Legibility observations at intended viewing distance and confirmation that metadata does not compete with the plates.        |
 
-![Frequency of spread layouts in the current book, used to locate pacing-review priorities rather than to assign an aesthetic score.](assets/photobook-magnum-review/layout-frequency.png)
+![Frequency of spread layouts in the current book, used to locate pacing-review priorities rather than to assign an aesthetic score.](../assets/photobook-magnum-review/layout-frequency.png)
 
 The frequency chart is deliberately descriptive. It does not say that 45.2% symmetry is too much, or that the book needs more diagonal offsets. Consistent placement can be exactly right when it grows from the project; MACK designer Morgan Crowcroft-Brown emphasizes understated design in service of the work, not variety for its own sake. The actionable conclusion is narrower: because symmetric diptychs and one inset scale are the dominant reading conditions, **they are where a reviewer should look first for accidental monotony or meaningful restraint**. [AIGA Eye on Design](kimi-cite://web?url=https%3A%2F%2Feyeondesign.aiga.org%2Fdesigning-the-invisible-macks-morgan-crowcroft-brown-on-the-understated-art-of-the-photo-book%2F&text=design%20should%20serve%20the%20work 'citation')
 
@@ -120,7 +123,7 @@ The maquettes should be genuinely different editorial hypotheses, not three colo
 
 The candidates should be compared in rounds that isolate variables where possible. A selection/order round can use a common neutral layout to reveal whether the photographic architecture differs; a form round can then apply the candidate's intended trim, scale, typography, and text. Without that separation, a reviewer may prefer a cover or a larger image and unintentionally endorse a weaker sequence. The final round, however, must review each candidate as a whole, because the benchmark lesson is precisely that selection and form cannot remain independent forever.
 
-![Three editorial hypotheses converge on actual-size dummies and blind human review before one edition is approved and preflighted.](assets/photobook-magnum-review/maquette-review.png)
+![Three editorial hypotheses converge on actual-size dummies and blind human review before one edition is approved and preflighted.](../assets/photobook-magnum-review/maquette-review.png)
 
 | Maquette               | Editorial hypothesis                                                                                 | Required changes from current revision                                                                                                                                           | What must remain                                                                                                  | Primary failure signal                                                                                        |
 | ---------------------- | ---------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |

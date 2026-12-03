@@ -1,6 +1,6 @@
 # Mainland China image mirror — findings and action plan
 
-Status: **documented, not yet implemented** (pending bucket registration).
+Status: **implemented & active runbook** (OSS fallback bucket `lyeutsaon-mirror.oss-cn-hangzhou.aliyuncs.com`).
 Date of investigation: 2026-10-06.
 
 ## Problem

@@ -6,7 +6,7 @@
 critique consumer (WO 4) landed 2026-10-12 — see
 `docs/critique-calibration-design.md`.
 **Date:** 2026-10-11
-**Parent:** `docs/photography-growth-infrastructure-research.md` §2 Proposal 1,
+**Parent:** `docs/research/photography-growth-infrastructure-research.md` §2 Proposal 1,
 §6 WO 2. Unblocks §6 WO 4 (critique mode consumes this output convention).
 
 ## Purpose

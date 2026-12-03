@@ -33,7 +33,7 @@ Maps to `cards.csv` "Polyphonic Choreography" and "Webb slant rhymes".
 ## Flash / confrontational
 
 - Bruce Gilden — in-your-face flash street (closest Magnum kin to the repo's
-  hardboiled flash-noir direction, `docs/design-research.md`)
+  hardboiled flash-noir direction, `docs/research/design-research.md`)
 
 ## Documentary essay / humanist
 

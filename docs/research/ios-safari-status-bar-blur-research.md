@@ -1,5 +1,8 @@
 # iOS Safari status-bar / address-bar blur gap research
 
+> **Archived WebKit investigation.** The `theme-color` nudge workaround is implemented in
+> `js/mobile-dock.js`; see [`DESIGN.md`](../../DESIGN.md) for layout and safe-area conventions.
+
 ## Question
 
 On iOS Safari, when a page is scrolled into the minimal/full-screen state, page content becomes visible behind the system status bar. Opening the mobile header menu shows the menu's gaussian blur below the status bar, but the status-bar area itself stays un-blurred, causing a visual break. Do other sites see this, and what is the accepted workaround?

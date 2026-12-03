@@ -193,7 +193,9 @@ aesthetic judgment to the human. Open any PR whose payoff is visual as a
 - `docs/` — subsystem references: read `docs/testing-notes.md` before deep test
   work, `docs/gates.md` for CI gates, `docs/security-and-cleanup-pitfalls.md`
   for security/cleanup traps, `docs/page-generation-pipeline.md` for gallery
-  builds, and `docs/china-image-mirror-plan.md` for the OSS fallback mirror.
+  builds, `docs/china-image-mirror-plan.md` for the OSS fallback mirror, and
+  `docs/photobook.md` for the photobook PDF pipeline (archived findings live in
+  `docs/research/`).
 - `scripts/` & `tools/` — repository tooling (`scripts/run-npx.sh`,
   `scripts/gate-guard.js`, `scripts/check-thinking-comments.js`,
   `scripts/coverage-rank.js`, `scripts/seo.mjs`, `scripts/validate-pages.mjs`,

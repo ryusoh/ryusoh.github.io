@@ -1,5 +1,8 @@
 # Research: Deterministic Gaze Vector Estimation for the `sequence` Skill
 
+> **Archived pre-implementation spike findings.** For the active `/sequence` architecture and
+> operational manual, see [`sequence-skill-architecture.md`](../sequence-skill-architecture.md).
+
 **Status:** findings document (research only — no code changed)
 **Date:** 2026 (this session)
 **Scope:** future-tooling exploration referenced by `docs/sequence-skill-architecture.md` §8.

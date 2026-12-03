@@ -1,7 +1,10 @@
 # Action Items: Deterministic Gaze Vector Estimation Spike & Implementation
 
+> **Archived implementation log (implemented & verified; all DoD criteria met).** For the
+> active `/sequence` architecture, see [`sequence-skill-architecture.md`](../sequence-skill-architecture.md).
+
 **Status:** implemented & verified (all DoD criteria met)
-**Source of truth:** `docs/gaze-vector-estimation-research.md` (read it first; this document
+**Source of truth:** `docs/research/gaze-vector-estimation-research.md` (read it first; this document
 is the executable distillation, not a replacement)
 **Target executor:** an unattended coding agent with a low thinking budget. This document is
 written defensively for that audience.

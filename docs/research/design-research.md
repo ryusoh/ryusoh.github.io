@@ -1,5 +1,8 @@
 # Design research: taking ryusoh.github.io from "good dark portfolio" to premium
 
+> **Archived 2026-08-14 design research.** Superseded as the living visual specification by
+> [`DESIGN.md`](../../DESIGN.md).
+
 Research compiled 2026-08-14. Goal: premium, professional, high-end visual
 upgrades — aesthetic and technological — with reasoning, tailored to this repo's
 constraints (static GitHub Pages site, vanilla JS/CSS, plain `<script>` tags, no
@@ -10,7 +13,7 @@ aesthetic recommendation below is tuned to that hardboiled register —
 tabloid/evidence-file/film-noir — rather than the polite gallery default.
 
 **Implementation:** the ranked, keep/ditch-able, delegation-ready action list
-lives in `docs/design-action-items.md`.
+lives in `docs/research/design-action-items.md`.
 
 ## Part 1 — Current baseline (honest assessment)
 
