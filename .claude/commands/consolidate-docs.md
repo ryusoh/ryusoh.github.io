@@ -1,5 +1,5 @@
 ---
-description: Audit and consolidate repo Markdown docs — extract concise living specs under docs/, archive point-in-time findings and action items to docs/research/, update cross-references and build ignores, and verify gates. Use when docs feel scattered, duplicated, or drifted from live code.
+description: Audit and consolidate repo Markdown docs — keep living specs under docs/ and archive point-in-time findings under docs/research/, move docs with deterministic reference rewriting, enforce naming and portable links, and verify gates. Use when docs feel scattered, duplicated, or drifted from live code.
 argument-hint: "[optional scope, e.g. 'photobook' or 'all']"
 ---
 
@@ -16,15 +16,28 @@ Keep `docs/` crisp under a two-tier documentation structure:
 
 Optional scope from user: `$ARGUMENTS`.
 
-## 1. Fast single-pass inventory
+## 1. Audit the current structure
 
-Run one in-memory Python scan over `git ls-files` instead of spawning per-file
-`git grep` loops (keeps the audit `<1s`):
+Run the deterministic gate before editing:
+
+```bash
+make docs-check
+```
+
+It validates the two-tier layout, lowercase kebab-case prose filenames,
+repo-local Markdown links in living documentation, and portable citations
+(machine-specific `file://` links are rejected outside code examples). If
+`docs/README.md` exists, every top-level living doc must be linked there.
+Historical `docs/research/` prose remains readable but is not treated as a
+live link contract.
+
+For content inventory, run one in-memory Python scan over `git ls-files`
+instead of spawning per-file `git grep` loops:
 
 ```bash
 python3 -c '
 import glob, os, subprocess
-paths = sorted(glob.glob("docs/*.md") + glob.glob("docs/research/*.md"))
+paths = sorted(glob.glob("docs/**/*.md", recursive=True))
 tracked = subprocess.run(["git", "ls-files"], capture_output=True, text=True).stdout.splitlines()
 corpus = {}
 for t in tracked:
@@ -48,9 +61,9 @@ for p in paths:
 ```
 
 If `$ARGUMENTS` narrows the scope, focus on the matching cluster; otherwise audit
-all top-level `docs/*.md` files.
+the complete docs tree.
 
-## 2. Classify into the two-tier architecture
+## 2. Classify by lifetime and audience
 
 1. **Keep at top-level `docs/`:** Focused living specs, operational runbooks,
    and active in-progress designs.
@@ -69,17 +82,27 @@ all top-level `docs/*.md` files.
 Present the classification table and confirm with the user before moving or
 deleting files unless they already asked to execute directly.
 
-## 3. Move, rewrite, and update every reference
+## 3. Move with deterministic reference rewriting
 
-- Use plain `mv` and `rm` (not `git mv` / `git rm`) when leaving changes unstaged
-  for user review.
-- Grep repo-wide for every moved or deleted filename (`git grep -n -E '<pat>'`),
-  explicitly checking:
-    - Build and lint configs (`.prettierignore`, `Makefile`, `.github/workflows/`)
-    - Agent & design docs (`AGENTS.md`, `DESIGN.md`, `.agents/skills/*/SKILL.md`)
-    - Active top-level `docs/*.md` and `tests/js/doc-tool-references.test.js`
-- Run `/Users/lz/dev/.venv/bin/python3 tools/sync_commands.py` after any edit
-  under `.agents/skills/` so `.claude/commands/` stays fresh.
+Do not hand-edit references one file at a time. Preview each move, review the
+reported files, then apply it:
+
+```bash
+python3 tools/doc_structure.py move OLD_PATH NEW_PATH
+python3 tools/doc_structure.py move OLD_PATH NEW_PATH --apply
+```
+
+Use repository-relative paths under `docs/` or `docs/research/`. The utility
+moves without staging, rewrites tracked literal paths and relative Markdown
+links, preserves external HTTP URLs and fragments, and refuses missing sources,
+collisions, invalid names, and unsupported directories. For deletions, use
+plain `rm`, preserve durable facts, then run `make docs-check` and inspect every
+reported stale reference.
+
+Keep `.prettierignore`, `Makefile`, workflow, `AGENTS.md`, `DESIGN.md`, skill,
+and active `docs/*.md` references current. Run
+`/Users/lz/dev/.venv/bin/python3 tools/sync_commands.py` after any edit under
+`.agents/skills/` so `.claude/commands/` stays fresh.
 
 ## 4. Format and verify gates
 
@@ -91,9 +114,10 @@ deleting files unless they already asked to execute directly.
     - `./scripts/run-npx.sh prettier --write <files>`
     - `./scripts/run-npx.sh markdownlint-cli2 --fix <files>`
 - Run targeted checks first:
+    - `make docs-check`
     - `make sync-check`
     - `make design-check` (if `DESIGN.md` changed)
-    - `/Users/lz/dev/.venv/bin/pytest tools/__tests__/test_skills.py -q`
+    - `/Users/lz/dev/.venv/bin/pytest tools/__tests__/test_doc_structure.py tools/__tests__/test_skills.py -q`
 - Run the repo gate solo: `make gate` (never run `make precommit-fix` on a
   partially dirty tree because it runs `git add -u`).
 - Check `git status --short` and list every added, modified, and deleted file

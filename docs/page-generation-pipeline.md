@@ -348,8 +348,8 @@ CI pipeline:
 
 To create a frictionless, automated workflow, two companion agent skills encapsulate gallery creation and curation:
 
-1. **`/new-page`** ([`.agents/skills/new-page/SKILL.md`](file:///Users/lz/dev/ryusoh.github.io/.agents/skills/new-page/SKILL.md)): Creates new portfolio pages (`pN`), generates responsive image tiers (`make images`), builds thumbhashes (`make thumbhashes`), and compiles production HTML from `portfolio-shell.html`.
-2. **`/sequence`** ([`.agents/skills/sequence/SKILL.md`](file:///Users/lz/dev/ryusoh.github.io/.agents/skills/sequence/SKILL.md)): Multimodal visual director and photobook curator that analyzes raw image compositions, extracts CIELAB $\Delta E$ and respiratory rhythms via `inspect_gallery.mjs`, and curates optimal narrative order across 5 storytelling archetypes. See [`docs/sequence-skill-architecture.md`](file:///Users/lz/dev/ryusoh.github.io/docs/sequence-skill-architecture.md).
+1. **`/new-page`** ([`.agents/skills/new-page/SKILL.md`](../.agents/skills/new-page/SKILL.md)): Creates new portfolio pages (`pN`), generates responsive image tiers (`make images`), builds thumbhashes (`make thumbhashes`), and compiles production HTML from `portfolio-shell.html`.
+2. **`/sequence`** ([`.agents/skills/sequence/SKILL.md`](../.agents/skills/sequence/SKILL.md)): Multimodal visual director and photobook curator that analyzes raw image compositions, extracts CIELAB $\Delta E$ and respiratory rhythms via `inspect_gallery.mjs`, and curates optimal narrative order across 5 storytelling archetypes. See [`docs/sequence-skill-architecture.md`](../docs/sequence-skill-architecture.md).
 
 ---
 

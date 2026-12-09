@@ -82,6 +82,7 @@ describe('doc-tool-references', () => {
             'scripts/templates/portfolio-shell.html',
             'tools/sync_commands.py',
             'tools/subset_fonts.py',
+            'tools/doc_structure.py',
         ];
 
         const missing = coreTools.filter((tool) => !fs.existsSync(path.join(REPO_ROOT, tool)));

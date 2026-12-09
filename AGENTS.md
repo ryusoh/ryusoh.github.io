@@ -134,6 +134,7 @@ aesthetic judgment to the human. Open any PR whose payoff is visual as a
 | Generated-commands freshness check             | `make sync-check`                                  |
 | Dependency-structure gate (no circular deps)   | `make depcheck`                                    |
 | Validate DESIGN.md tokens & contrast           | `make design-check`                                |
+| Documentation structure and reference audit    | `make docs-check`                                  |
 | Stream-of-consciousness scan                   | `make thinking-check`                              |
 | Bot commit hygiene gate                        | `make bot-pr-check`                                |
 | Mutation testing (informational, non-blocking) | `make mutate-js`                                   |
@@ -190,8 +191,10 @@ aesthetic judgment to the human. Open any PR whose payoff is visual as a
 - `tests/js/**` — Jest (jsdom) tests. `tests/js/acceptance/**` — public-surface
   acceptance tests (real events in, observable page effects out, no internal
   hooks or source rewriting).
-- `docs/` — subsystem references: read `docs/testing-notes.md` before deep test
-  work, `docs/gates.md` for CI gates, `docs/security-and-cleanup-pitfalls.md`
+- `docs/` — subsystem references (living top-level docs plus archived
+  `docs/research/`; `make docs-check` enforces structure, naming, and links):
+  read `docs/testing-notes.md` before deep test work, `docs/gates.md` for CI
+  gates, `docs/security-and-cleanup-pitfalls.md`
   for security/cleanup traps, `docs/page-generation-pipeline.md` for gallery
   builds, `docs/china-image-mirror-plan.md` for the OSS fallback mirror, and
   `docs/photobook.md` for the photobook PDF pipeline (archived findings live in
@@ -200,7 +203,8 @@ aesthetic judgment to the human. Open any PR whose payoff is visual as a
   `scripts/gate-guard.js`, `scripts/check-thinking-comments.js`,
   `scripts/coverage-rank.js`, `scripts/seo.mjs`, `scripts/validate-pages.mjs`,
   `tools/sync_commands.py`, `tools/prior_prs.py`, `tools/task_harness.py`,
-  `tools/check_md_boxes.py`, `tools/check_md_latex.py`, page builders).
+  `tools/check_md_boxes.py`, `tools/check_md_latex.py`,
+  `tools/doc_structure.py` (`make docs-check`), page builders).
   `tests/js/doc-tool-references.test.js` verifies that scripts referenced in
   agent docs and skills exist on disk.
 - **Top-right social dock:** `.social-icons-desktop` is fixed at viewport
