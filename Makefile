@@ -1,4 +1,4 @@
-.PHONY: help hooks precommit precommit-fix gate update-hooks fmt-check fmt lint lint-js lint-css lint-md markdownlint-fix depcheck design-check docs-check lint-fix type check fix test mutate-js sync-check sync-pages sync-pages-check thinking-check bot-pr-check images thumbhashes assets page extract ledger-sync ledger-stats ledger-longitudinal ledger-montage ledger-critique gaze-models fonts sync-mirror mirror-check china-probe book-inventory book-validate book-plan book-apply book-orchestrate book book-preview book-proof book-preflight book-repro
+.PHONY: help hooks precommit precommit-fix gate update-hooks fmt-check fmt lint lint-js lint-css lint-md markdownlint-fix depcheck design-check docs-check lint-fix type check fix test mutate-js sync-check sync-pages sync-pages-check thinking-check bot-pr-check images thumbhashes assets page extract ledger-sync ledger-stats ledger-longitudinal ledger-montage ledger-critique gaze-models fonts sync-mirror mirror-check china-probe book-inventory book-validate book-plan book-apply book-orchestrate book book-preview book-proof book-preflight book-repro prune-sync-caches
 
 NPX ?= ./scripts/run-npx.sh
 PRETTIER_CACHE := --cache --cache-location node_modules/.cache/prettiercache
@@ -322,3 +322,8 @@ book-preflight:
 
 book-repro:
 	@node scripts/book.mjs repro
+
+# Prune stale sibling-repo sync staging dirs under .agents/state/
+# (docs/gates.md hazard: gitignored copies accumulate across sync sessions).
+prune-sync-caches:
+	@python3 tools/prune_sync_caches.py prune
