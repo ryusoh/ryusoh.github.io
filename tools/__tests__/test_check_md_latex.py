@@ -22,13 +22,7 @@ def test_single_line_display_math_is_expanded_and_idempotent() -> None:
         "display-math-blank-line",
     ]
     assert fixed == (
-        "Before:\n"
-        "\n"
-        "$$\n"
-        "1 + R_{i,k} = (1 + r_i)\\exp(\\sigma z_k)\n"
-        "$$\n"
-        "\n"
-        "After.\n"
+        "Before:\n\n$$\n1 + R_{i,k} = (1 + r_i)\\exp(\\sigma z_k)\n$$\n\nAfter.\n"
     )
     refixed, second_violations = check_text(fixed, Path("sample.md"))
     assert second_violations == []
@@ -37,25 +31,12 @@ def test_single_line_display_math_is_expanded_and_idempotent() -> None:
 
 def test_multiline_display_math_splits_delimiters_and_drops_stray_dd() -> None:
     """$$ \\begin{aligned} ... \\end{aligned}$$ followed by stray $$ fixes cleanly."""
-    raw = (
-        "## Summary\n"
-        "\n"
-        "$$ \\begin{aligned}\n"
-        "a &= b \\\\\n"
-        "\\end{aligned}$$\n"
-        "$$\n"
-    )
+    raw = "## Summary\n\n$$ \\begin{aligned}\na &= b \\\\\n\\end{aligned}$$\n$$\n"
     fixed, violations = check_text(raw, Path("arch.md"))
     assert any(v.code == "unmatched-display-math" for v in violations)
     assert any(v.code == "display-math-fence" for v in violations)
     assert fixed == (
-        "## Summary\n"
-        "\n"
-        "$$\n"
-        "\\begin{aligned}\n"
-        "a &= b \\\\\n"
-        "\\end{aligned}\n"
-        "$$\n"
+        "## Summary\n\n$$\n\\begin{aligned}\na &= b \\\\\n\\end{aligned}\n$$\n"
     )
     refixed, second_violations = check_text(fixed, Path("arch.md"))
     assert second_violations == []
@@ -104,7 +85,9 @@ def test_ignores_code_fences_inline_code_and_currency_prose() -> None:
     assert fixed == raw
 
 
-def test_unambiguous_unclosed_display_math_reports_error_even_with_fix(tmp_path: Path) -> None:
+def test_unambiguous_unclosed_display_math_reports_error_even_with_fix(
+    tmp_path: Path,
+) -> None:
     """An unclosed $$ block before prose cannot be guessed and fails both check and --fix."""
     md = tmp_path / "broken.md"
     md.write_text("$$\nx = 1\n\nSome prose with no closing fence\n", encoding="utf-8")
@@ -127,7 +110,9 @@ def test_indented_display_math_in_lists_fails_without_mangling(tmp_path: Path) -
     assert md.read_text(encoding="utf-8") == raw_single
 
 
-def test_main_check_and_fix_cli(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+def test_main_check_and_fix_cli(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
     """CLI exits 1 on violations, rewrites on --fix, and exits 0 afterwards."""
     md = tmp_path / "math.md"
     md.write_text("Text\n$$x = f^*$$\nMore text\n", encoding="utf-8")
@@ -138,7 +123,9 @@ def test_main_check_and_fix_cli(tmp_path: Path, capsys: pytest.CaptureFixture[st
 
     assert main(["--fix", str(md)]) == 0
     assert main([str(md)]) == 0
-    assert md.read_text(encoding="utf-8") == "Text\n\n$$\nx = f^{\\ast}\n$$\n\nMore text\n"
+    assert (
+        md.read_text(encoding="utf-8") == "Text\n\n$$\nx = f^{\\ast}\n$$\n\nMore text\n"
+    )
 
 
 def test_escaped_underscore_and_text_underscore_in_math_fail_check_and_fix(
@@ -165,7 +152,9 @@ def test_escaped_underscore_and_text_underscore_in_math_fail_check_and_fix(
     assert main(["--fix", str(md)]) == 1
 
 
-def test_commonmark_emphasis_underscore_pairing_in_math_is_flagged(tmp_path: Path) -> None:
+def test_commonmark_emphasis_underscore_pairing_in_math_is_flagged(
+    tmp_path: Path,
+) -> None:
     """CommonMark pairing }_i with E_{ across inline math triggers emphasis-underscore-in-math."""
     bad = "Elasticity $E_{\\text{exitPe}_i} = s_i$ and $E_{1 + g_i} = T \\cdot s_i$.\n"
     _, violations = check_text(bad, Path("em.md"))
@@ -206,3 +195,24 @@ def test_inline_math_inside_bold_is_flagged(tmp_path: Path) -> None:
     currency = "**$(47.5)M**, capex **$(548.9)M** and **$210.8M**.\n"
     _, currency_violations = check_text(currency, Path("currency.md"))
     assert currency_violations == []
+
+
+def test_inline_math_glued_to_hyphen_or_alnum_is_flagged(tmp_path: Path) -> None:
+    """Inline $...$ preceded by hyphen/alnum or followed by alnum fails check and --fix."""
+    bad = (
+        "The excess-over-$r_f$ variant, high-$\\Pi$ conviction, word$x$ gluing, "
+        "and $x$s plural.\n"
+    )
+    _, violations = check_text(bad, Path("boundary.md"))
+    assert [v.code for v in violations] == ["inline-math-boundary"] * 4
+
+    md = tmp_path / "boundary.md"
+    md.write_text(bad, encoding="utf-8")
+    assert main([str(md)]) == 1
+    assert main(["--fix", str(md)]) == 1
+
+    ok = (
+        "The excess over $r_f$ variant, high $\\Pi$ conviction, and $T$-year horizon.\n"
+    )
+    _, ok_violations = check_text(ok, Path("ok.md"))
+    assert ok_violations == []

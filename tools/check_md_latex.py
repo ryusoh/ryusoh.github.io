@@ -17,6 +17,9 @@ GitHub's GFM math parser (cmark-gfm) silently fails to render math when:
    within inline ``$...$`` math spans in a paragraph.
 7. Inline ``$...$`` inside ``**bold**`` spans, where Prettier and Markdown
    renderers escape or break LaTeX underscores inside bold emphasis.
+8. Inline ``$...$`` glued to a preceding hyphen or alphanumeric character
+   (e.g. ``excess-over-$r_f$``) or followed by an alphanumeric character, which
+   GitHub's ``cmark-gfm`` renders as literal ``$...$`` text.
 
 Fenced code blocks and inline code spans are left untouched.
 """
@@ -62,7 +65,9 @@ INLINE_CODE_RE = re.compile(r"(`+)(?:(?!\1).)*?\1")
 HEADING_OR_RULE_RE = re.compile(r"^\s*(?:#{1,6}\s|[-*_]{3,}\s*$)")
 LIST_ITEM_RE = re.compile(r"^\s*(?:[-*+]|\d+[.)])\s")
 TEXT_CMD_RE = re.compile(r"\\(?:text|mathrm|operatorname|mathbf|mathit)\{")
-BOLD_SPAN_RE = re.compile(r"(?<!\*)\*\*(?!\s)(?:(?!(?<!\*)\*\*).)+?(?<!\s)\*\*(?!\*)", re.DOTALL)
+BOLD_SPAN_RE = re.compile(
+    r"(?<!\*)\*\*(?!\s)(?:(?!(?<!\*)\*\*).)+?(?<!\s)\*\*(?!\*)", re.DOTALL
+)
 PUNCT_CHARS = frozenset(string.punctuation)
 UNFIXABLE_CODES = frozenset(
     {
@@ -72,6 +77,7 @@ UNFIXABLE_CODES = frozenset(
         "text-underscore-in-math",
         "emphasis-underscore-in-math",
         "math-in-bold",
+        "inline-math-boundary",
     }
 )
 
@@ -125,7 +131,10 @@ def _fenced_line_flags(lines: list[str]) -> list[bool]:
 
         flags[idx] = True
         stripped = line.lstrip()
-        if stripped.startswith(open_char * open_len) and stripped.lstrip(open_char).strip() == "":
+        if (
+            stripped.startswith(open_char * open_len)
+            and stripped.lstrip(open_char).strip() == ""
+        ):
             in_fence = False
     return flags
 
@@ -206,7 +215,9 @@ def _find_inline_math_close(line: str, start: int) -> int:
         if ch == "$":
             if j + 1 < n and line[j + 1] == "$":
                 return -1
-            if line[j - 1] not in (" ", "\t") and (j + 1 >= n or not line[j + 1].isdigit()):
+            if line[j - 1] not in (" ", "\t") and (
+                j + 1 >= n or not line[j + 1].isdigit()
+            ):
                 return j
             return -1
         j += 1
@@ -253,7 +264,9 @@ def _strip_stray_double_dollars(
     lines: list[str], fenced: list[bool], path: Path, violations: list[LatexViolation]
 ) -> list[str]:
     """Remove unambiguous stray standalone $$ lines when document $$ count is odd."""
-    masked_lines = [_mask_inline_code(ln)[0] if not fenced[i] else "" for i, ln in enumerate(lines)]
+    masked_lines = [
+        _mask_inline_code(ln)[0] if not fenced[i] else "" for i, ln in enumerate(lines)
+    ]
     counts = [len(DOUBLE_DOLLAR_RE.findall(m)) for m in masked_lines]
     if sum(counts) % 2 == 0:
         return lines
@@ -297,7 +310,9 @@ def _is_stray_bare_dd(masked_lines: list[str], fenced: list[bool], start: int) -
         stripped = masked_lines[idx].strip()
         if not stripped:
             continue
-        return bool(HEADING_OR_RULE_RE.match(stripped) or LIST_ITEM_RE.match(masked_lines[idx]))
+        return bool(
+            HEADING_OR_RULE_RE.match(stripped) or LIST_ITEM_RE.match(masked_lines[idx])
+        )
     return True
 
 
@@ -561,6 +576,20 @@ def _check_inline_container(
                         message="unescaped _ inside \\text{...} breaks KaTeX; use camelCase or backticks",
                     )
                 )
+            prev_ch = masked[start - 1] if start > 0 else ""
+            next_ch = masked[end + 1] if end + 1 < len(masked) else ""
+            if prev_ch == "-" or prev_ch.isalnum() or next_ch.isalnum():
+                violations.append(
+                    LatexViolation(
+                        path=path,
+                        line_no=line_no,
+                        code="inline-math-boundary",
+                        message=(
+                            "inline $...$ cannot be glued to a hyphen or alphanumeric character "
+                            '(e.g. write "excess over $r_f$" instead of "excess-over-$r_f$")'
+                        ),
+                    )
+                )
         offset += len(masked) + 1
 
     openers: list[int] = []
@@ -601,7 +630,9 @@ def _check_inline_container(
             )
 
 
-def _check_math_underscores(lines: list[str], path: Path, violations: list[LatexViolation]) -> None:
+def _check_math_underscores(
+    lines: list[str], path: Path, violations: list[LatexViolation]
+) -> None:
     """Scan normalized lines for CommonMark _ mangling and \\_ / \\text{_} inside math."""
     fenced = _fenced_line_flags(lines)
     display_math = _display_math_line_flags(lines, fenced)
@@ -679,7 +710,11 @@ def check_text(text: str, path: Path) -> tuple[str, list[LatexViolation]]:
                         message="add blank line before display math $$ block",
                     )
                 )
-            out.extend(_normalize_single_line_display_math(lines[idx], idx + 1, path, violations))
+            out.extend(
+                _normalize_single_line_display_math(
+                    lines[idx], idx + 1, path, violations
+                )
+            )
             if (
                 prefix == bq_prefix
                 and idx + 1 < n
@@ -774,7 +809,8 @@ def iter_markdown_files(paths: list[str] | None = None) -> list[Path]:
             p
             for p in REPO_ROOT.rglob("*.md")
             if not any(
-                p.relative_to(REPO_ROOT).as_posix().startswith(pref) for pref in EXCLUDED_PREFIXES
+                p.relative_to(REPO_ROOT).as_posix().startswith(pref)
+                for pref in EXCLUDED_PREFIXES
             )
         )
 
