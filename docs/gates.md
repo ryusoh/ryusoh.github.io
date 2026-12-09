@@ -55,6 +55,23 @@ The same check runs as the path-scoped `design-md-lint` hook (`files: '^DESIGN\.
 commits skip it while `make precommit-fix` and CI validate `DESIGN.md` whenever
 present.
 
+## Documentation-structure gate (`make docs-check`)
+
+`make docs-check` runs `tools/doc_structure.py check`, a stdlib-only audit of
+living documentation. It enforces the `docs/*.md` plus `docs/research/**/*.md`
+layout, lowercase kebab-case prose filenames, resolvable repo-local Markdown
+links, portable citations (no machine-specific `file://` links outside code
+examples), and `docs/README.md` coverage when that index exists. Historical
+research prose remains readable but is not treated as a live link contract.
+
+The target is wired into `make lint`, `make check`, `make precommit`, and
+`make precommit-fix`, so the check runs in both the fast CI-parity path and the
+full hook gate. Measured zero violations after converting nine legacy absolute
+links to relative links; a broken-link probe fails the gate and `git restore`
+returns it to green. `tools/doc_structure.py move` provides a dry-run-by-default
+move command that rewrites repo-local references and relative links. Tests live
+in `tools/__tests__/test_doc_structure.py`.
+
 ## Stream-of-consciousness gate (`make thinking-check`)
 
 `make thinking-check` runs `scripts/check-thinking-comments.js`, a deterministic

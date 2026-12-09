@@ -1,4 +1,4 @@
-.PHONY: help hooks precommit precommit-fix gate update-hooks fmt-check fmt lint lint-js lint-css lint-md markdownlint-fix depcheck design-check lint-fix type check fix test mutate-js sync-check sync-pages sync-pages-check thinking-check bot-pr-check images thumbhashes assets page extract ledger-sync ledger-stats ledger-longitudinal ledger-montage ledger-critique gaze-models fonts sync-mirror mirror-check china-probe book-inventory book-validate book-plan book-apply book-orchestrate book book-preview book-proof book-preflight book-repro
+.PHONY: help hooks precommit precommit-fix gate update-hooks fmt-check fmt lint lint-js lint-css lint-md markdownlint-fix depcheck design-check docs-check lint-fix type check fix test mutate-js sync-check sync-pages sync-pages-check thinking-check bot-pr-check images thumbhashes assets page extract ledger-sync ledger-stats ledger-longitudinal ledger-montage ledger-critique gaze-models fonts sync-mirror mirror-check china-probe book-inventory book-validate book-plan book-apply book-orchestrate book book-preview book-proof book-preflight book-repro
 
 NPX ?= ./scripts/run-npx.sh
 PRETTIER_CACHE := --cache --cache-location node_modules/.cache/prettiercache
@@ -13,8 +13,9 @@ help:
 	@echo "  update-hooks  pre-commit autoupdate for hook repos"
 	@echo "  fmt-check     Run Prettier in check mode"
 	@echo "  fmt           Apply Prettier formatting"
-	@echo "  lint          Run JS/CSS/MD lint (ESLint/Stylelint/markdownlint/box-align/latex-fix) + depcheck + design-check"
+	@echo "  lint          Run JS/CSS/MD lint (ESLint/Stylelint/markdownlint/box-align/latex-fix) + depcheck + design-check + docs-check"
 	@echo "  design-check  Validate DESIGN.md tokens and WCAG contrast"
+	@echo "  docs-check    Validate documentation structure, naming, and links"
 	@echo "  lint-fix      Apply ESLint/Stylelint/Markdown auto-fixes"
 	@echo "  markdownlint-fix Auto-fix Markdown Unicode boxes, LaTeX, and lint rules"
 	@echo "  type          JS strict type check (tsc --checkJs on whitelist)"
@@ -62,7 +63,7 @@ hooks:
 # case instead of silently skipping every hook.
 PRECOMMIT = $(shell command -v pre-commit 2>/dev/null || (python3 -m pre_commit --version >/dev/null 2>&1 && echo "python3 -m pre_commit"))
 
-precommit: hooks sync-check bot-pr-check
+precommit: hooks sync-check bot-pr-check docs-check
 	@if [ -f .pre-commit-config.yaml ]; then \
 		PC="$(PRECOMMIT)"; \
 		if [ -z "$$PC" ]; then \
@@ -74,7 +75,7 @@ precommit: hooks sync-check bot-pr-check
 		echo "No .pre-commit-config.yaml; skipping pre-commit."; \
 	fi
 
-precommit-fix: hooks sync-check bot-pr-check
+precommit-fix: hooks sync-check bot-pr-check docs-check
 	@if [ -f .pre-commit-config.yaml ]; then \
 		PC="$(PRECOMMIT)"; \
 		if [ -z "$$PC" ]; then \
@@ -137,7 +138,7 @@ lint-md:
 	@python3 tools/check_md_latex.py
 	@$(NPX) -y markdownlint-cli2@0.22.0 --config .markdownlint.json "**/*.md" "#node_modules/**" "#**/node_modules/**" "#venv/**" "#.venv/**" "#.claude/**" "#.gemini/**" "#.qwen/**" "#.stryker-tmp/**" "#reports/**" "#.agents/state/**" "#contact-sheets/**" "#contact-sheet-ledger/**" "#.cache/**"
 
-lint: lint-js lint-css lint-md depcheck design-check
+lint: lint-js lint-css lint-md depcheck design-check docs-check
 
 design-check:
 	@# Validate DESIGN.md structure, token references, and WCAG contrast.
@@ -146,6 +147,11 @@ design-check:
 	else \
 		$(NPX) -y @google/design.md lint DESIGN.md; \
 	fi
+
+# Documentation-structure gate: two-tier docs layout, kebab-case prose names,
+# portable repo-local links, and docs/README.md coverage when the index exists.
+docs-check:
+	@python3 tools/doc_structure.py check
 
 # Dependency-structure gate: no circular imports. Rules: .dependency-cruiser.cjs
 # (alias-resolution stub: .dependency-cruiser.webpack.cjs — see its header for
