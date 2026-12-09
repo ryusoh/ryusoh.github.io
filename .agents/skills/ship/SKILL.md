@@ -23,3 +23,24 @@ Ship `{{args}}` (or the current working-tree / branch work when `{{args}}` is em
     - Delete the local branch (`git branch -D <branch>` after verifying everything is in `origin/master`).
     - Delete the remote branch if present (`git push origin --delete <branch>`; retry with `git push --no-verify origin --delete <branch>` if a pre-push hook misidentifies the delete).
 6. **Report:** summarize commit hash, gate results, conflicts resolved (if any), and branches/worktrees cleaned up.
+
+## Shipping via a GitHub PR
+
+When the change ships as a PR (branch off `master` per AGENTS.md):
+
+1. Push the branch and open the PR with explicit head/base:
+   `gh pr create --head <branch> --base master --title ... --body ...` —
+   gh can resolve the wrong head in shared checkouts, so pass both flags.
+   Title is a Conventional Commit subject ≤ 72 chars (squash merges use it
+   verbatim); the body carries what & why, verification commands with
+   pasted results, and "no visual surface" (or a draft visual-review note).
+2. Wait for green with `gh pr checks <N> --repo ryusoh/ryusoh.github.io --watch`
+   (exits non-zero on failure; background it for long suites). Never parse
+   the checks table yourself — check names contain spaces and break naive
+   field-splitting loops, which can spin forever while everything is
+   already green.
+3. Merge: `gh pr merge <N> --squash --delete-branch`.
+4. Sync the checkout (`git checkout master && git pull --ff-only`, with
+   `< /dev/null` on git commands from an agent PTY), then delete the local
+   branch (`git branch -d`; use `-D` if an older git refuses after a squash
+   merge).
