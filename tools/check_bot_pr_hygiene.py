@@ -237,6 +237,35 @@ def find_uncommitted_violations(repo: Path, base: str = "HEAD") -> list[str]:
     return violations
 
 
+def _debug_context(repo: Path, base: str, head: str = "HEAD") -> str:
+    """Summarize the exact refs the gate inspected, for CI log forensics.
+
+    Without this, a red run leaves no trace of what it saw: on 2026-12-09 the
+    gate failed in CI on two dependabot PRs whose identical state passed in
+    every local replica, and diagnosing it required reproducing the CI
+    checkout by hand. Print this block whenever the gate fails so the log
+    alone explains the verdict.
+    """
+    lines = [f"inspected range {base}..{head}"]
+    for ref in (base, head):
+        try:
+            lines.append(f"{ref} = {_git(repo, 'rev-parse', '--short', ref).strip()}")
+        except subprocess.CalledProcessError:
+            lines.append(f"{ref} = unresolvable")
+    try:
+        revs = _git(repo, "rev-list", "--no-merges", f"{base}..{head}").split()
+    except subprocess.CalledProcessError as err:
+        lines.append(f"rev-list failed: {err}")
+        return "\n".join(lines)
+    lines.append(f"commits in range: {len(revs)}")
+    for sha in reversed(revs):
+        author = _git(repo, "show", "-s", "--format=%an <%ae>", sha).strip()
+        subject = _git(repo, "show", "-s", "--format=%s", sha).strip()
+        marker = "bot" if BOT_AUTHOR_MARKER in author else "human"
+        lines.append(f"  {sha[:8]} [{marker}] {subject} ({author})")
+    return "\n".join(lines)
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         description="Fail on empty commits, placeholder files, or test deletions in bot-authored commits.",
@@ -276,6 +305,7 @@ def main(argv: list[str] | None = None) -> int:
 
     if violations:
         print("❌ Bot PR hygiene violations (AGENTS.md non-negotiable #10):")
+        print(_debug_context(args.repo, base))
         for violation in violations:
             print(f"  {violation}")
         print(

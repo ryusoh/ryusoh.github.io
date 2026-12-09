@@ -232,6 +232,30 @@ def test_main_returns_1_with_violations(repo: Path, capsys: pytest.CaptureFixtur
     assert "empty commit" in capsys.readouterr().out
 
 
+def test_main_prints_inspected_range_on_violation(
+    repo: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """A red gate must show what it inspected — the 2026-12-09 dependabot PRs
+    failed here with no trace, costing a manual CI replica to exonerate."""
+    _commit(repo, "empty", allow_empty=True)
+    assert main(["--repo", str(repo), "--base", "master"]) == 1
+    out = capsys.readouterr().out
+    assert "inspected range master..HEAD" in out
+    assert "commits in range: 1" in out
+    assert f"[bot] empty ({BOT_NAME}" in out
+
+
+def test_main_debug_context_marks_human_and_bot_commits(
+    repo: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    _write_and_commit(repo, "tests/js/widget.test.js", "x = 1\n", "add tests", bot=False)
+    _commit(repo, "empty", allow_empty=True)
+    assert main(["--repo", str(repo), "--base", "master"]) == 1
+    out = capsys.readouterr().out
+    assert "[human] add tests (Dev" in out
+    assert "[bot] empty" in out
+
+
 def test_main_returns_0_when_clean(repo: Path) -> None:
     _write_and_commit(repo, "tests/js/widget.test.js", "x = 1\n", "add tests")
     assert main(["--repo", str(repo), "--base", "master"]) == 0
