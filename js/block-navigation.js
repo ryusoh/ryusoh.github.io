@@ -28,7 +28,13 @@
         '.post-content video',
         '.post-content .visual-block',
     ].join(', ');
+    /** @type {Element[]} */
     let blocks = [];
+
+    /**
+     * @param {string} msg
+     * @param {unknown} e
+     */
     function logWarning(msg, e) {
         if (
             typeof window !== 'undefined' &&
@@ -40,17 +46,24 @@
         }
     }
 
+    /** @type {number[]} */
     let blockPositions = []; // Used for fallback
+    /** @type {Element | null} */
     let topSentinel = null;
     let currentIndex = -1;
+    /** @type {number | null} */
     let pendingIndex = null;
+    /** @type {ReturnType<typeof setTimeout> | null} */
     let pendingTimeout = null;
+    /** @type {IntersectionObserver | null} */
     let observer = null;
     let useObserver = false;
+    /** @type {Set<Element>} */
     const visibleBlocks = new Set(); // To track blocks active at the probe line
 
     /**
      * Ensure we run init when DOM is ready.
+     * @param {() => void} fn
      */
     function ready(fn) {
         if (document.readyState === 'loading') {
@@ -90,6 +103,7 @@
         }
     }
 
+    /** @type {MediaQueryList | null} */
     let prefersReducedMotionMediaQuery = null;
 
     function prefersReducedMotion() {
@@ -107,7 +121,7 @@
     }
 
     function isEditableActive() {
-        const active = document.activeElement;
+        const active = /** @type {HTMLElement | null} */ (document.activeElement);
         if (!active) {
             return false;
         }
@@ -121,26 +135,43 @@
         );
     }
 
+    /**
+     * @param {Element} element
+     * @returns {boolean}
+     */
     function isIgnoredElement(element) {
         return (
             element.matches('script, style, noscript') ||
-            element.closest('[data-block-nav="ignore"]')
+            element.closest('[data-block-nav="ignore"]') !== null
         );
     }
 
+    /**
+     * @param {Element} element
+     * @param {Element | null} lastElement
+     * @returns {boolean}
+     */
     function shouldGroupWithLast(element, lastElement) {
         return (
             isParagraphElement(element) &&
-            lastElement &&
+            lastElement !== null &&
             isParagraphElement(lastElement) &&
             lastElement.parentElement === element.parentElement
         );
     }
 
+    /**
+     * @param {Element} element
+     * @returns {boolean}
+     */
     function isExplicitBlock(element) {
         return element.matches('[data-block-nav="block"]');
     }
 
+    /**
+     * @param {Element | null} element
+     * @returns {boolean}
+     */
     function shouldUseElement(element) {
         if (!element || isIgnoredElement(element)) {
             return false;
@@ -164,6 +195,10 @@
         return checkElementMatches(element);
     }
 
+    /**
+     * @param {Element} element
+     * @returns {boolean}
+     */
     function checkElementMatches(element) {
         if (element.matches('.intro-header')) {
             return true;
@@ -176,9 +211,15 @@
         return false;
     }
 
+    /**
+     * @param {Element | null} element
+     * @returns {boolean}
+     */
     function isParagraphElement(element) {
         return (
-            element && typeof element.matches === 'function' && element.matches('.post-content p')
+            element !== null &&
+            typeof element.matches === 'function' &&
+            element.matches('.post-content p')
         );
     }
 
@@ -193,9 +234,11 @@
         const candidates = document.querySelectorAll(
             '[data-block-nav="block"], .intro-header, ' + BLOCK_ELEMENT_SELECTOR
         );
+        /** @type {Element[]} */
         const ordered = [];
         const seen = new Set();
 
+        /** @param {Element} element */
         const addIfValid = (element) => {
             if (!shouldUseElement(element) || seen.has(element)) {
                 return;
@@ -399,6 +442,7 @@
         return getIndexFromFallback();
     }
 
+    /** @param {number} value */
     function clampScrollTop(value) {
         const maxScroll = cachedDocHeight - cachedInnerHeight;
         if (!Number.isFinite(maxScroll) || maxScroll < 0) {
@@ -407,16 +451,27 @@
         return Math.max(0, Math.min(value, maxScroll));
     }
 
+    /**
+     * @param {number} index
+     * @param {'auto' | 'smooth'} behavior
+     */
     function startPending(index, behavior) {
         const delay = behavior === 'auto' ? 150 : 600;
         pendingIndex = index;
-        clearTimeout(pendingTimeout);
+        if (pendingTimeout !== null) {
+            clearTimeout(pendingTimeout);
+        }
         pendingTimeout = setTimeout(() => {
-            currentIndex = pendingIndex;
+            currentIndex = /** @type {number} */ (pendingIndex);
             pendingIndex = null;
         }, delay);
     }
 
+    /**
+     * @param {HTMLElement} target
+     * @param {ScrollBehavior} behavior
+     * @param {boolean} isFirstContentBlock
+     */
     function scrollFallback(target, behavior, isFirstContentBlock) {
         const rect = target.getBoundingClientRect();
         const elementHeight = rect.height || target.offsetHeight || 0;
@@ -430,6 +485,12 @@
         });
     }
 
+    /**
+     * @param {HTMLElement} target
+     * @param {boolean} isTopSentinel
+     * @param {ScrollBehavior} behavior
+     * @param {boolean} isFirstContentBlock
+     */
     function performScroll(target, isTopSentinel, behavior, isFirstContentBlock) {
         if (isTopSentinel) {
             window.scrollTo({ top: 0, behavior });
@@ -452,13 +513,14 @@
         }
     }
 
+    /** @param {number} index */
     function scrollToIndex(index) {
         if (index < 0 || index >= blocks.length) {
             return;
         }
 
-        const target = blocks[index];
-        const isTopSentinel = topSentinel && target === topSentinel;
+        const target = /** @type {HTMLElement} */ (blocks[index]);
+        const isTopSentinel = topSentinel !== null && target === topSentinel;
         const behavior = prefersReducedMotion() ? 'auto' : 'smooth';
         const isFirstContentBlock = index <= (topSentinel ? 1 : 0);
 
@@ -466,14 +528,16 @@
         startPending(index, behavior);
     }
 
+    /** @param {KeyboardEvent} event */
     function handleEscapeKey(event) {
-        const backButton = document.querySelector('.nav-back');
+        const backButton = /** @type {HTMLElement | null} */ (document.querySelector('.nav-back'));
         if (backButton) {
             event.preventDefault();
             backButton.click();
         }
     }
 
+    /** @param {string} key */
     function calculateNextIndex(key) {
         const delta = KEY_FORWARD.has(key) ? 1 : -1;
         let startIndex = currentIndex === -1 ? getCurrentIndex() : currentIndex;
@@ -483,6 +547,10 @@
         return Math.min(Math.max(startIndex + delta, 0), blocks.length - 1);
     }
 
+    /**
+     * @param {string} key
+     * @returns {boolean}
+     */
     function isNavigationKey(key) {
         return KEY_FORWARD.has(key) || KEY_BACKWARD.has(key);
     }
@@ -492,6 +560,7 @@
         return startIndex === -1 ? 0 : startIndex;
     }
 
+    /** @param {KeyboardEvent} event */
     function handleKeydown(event) {
         if (isEditableActive()) {
             return;
@@ -524,22 +593,37 @@
      * - Why: The original `debounce` used only `setTimeout`, causing synchronous DOM geometry reads (e.g. `getBoundingClientRect` inside `updatePositions`) to execute out-of-sync with the paint cycle, leading to layout thrashing and scroll jitter on heavy image pages.
      * - Impact: Measurably reduces main-thread blocking time during scroll/resize events by guaranteeing layout recalculations happen immediately before the frame is drawn. Prevents forced synchronous layouts.
      */
+    /**
+     * @param {(...args: any[]) => void} fn
+     * @param {number} delay
+     * @returns {(...args: any[]) => void}
+     */
     function debounce(fn, delay) {
+        /** @type {ReturnType<typeof setTimeout> | undefined} */
         let timeout;
+        /** @type {number | undefined} */
         let rafId;
-        return function debounced(...args) {
-            clearTimeout(timeout);
-            if (rafId && typeof window !== 'undefined' && window.cancelAnimationFrame) {
-                window.cancelAnimationFrame(rafId);
-            }
-            timeout = setTimeout(() => {
-                if (typeof window !== 'undefined' && window.requestAnimationFrame) {
-                    rafId = window.requestAnimationFrame(() => fn.apply(this, args));
-                } else {
-                    fn.apply(this, args);
+        return (
+            /**
+             * @this {unknown}
+             * @param {...any} args
+             */
+            function debounced(...args) {
+                if (timeout !== undefined) {
+                    clearTimeout(timeout);
                 }
-            }, delay);
-        };
+                if (rafId && typeof window !== 'undefined' && window.cancelAnimationFrame) {
+                    window.cancelAnimationFrame(rafId);
+                }
+                timeout = setTimeout(() => {
+                    if (typeof window !== 'undefined' && window.requestAnimationFrame) {
+                        rafId = window.requestAnimationFrame(() => fn.apply(this, args));
+                    } else {
+                        fn.apply(this, args);
+                    }
+                }, delay);
+            }
+        );
     }
 
     /**
@@ -561,7 +645,8 @@
         document.addEventListener(
             'load',
             (event) => {
-                if (event.target && event.target.tagName === 'IMG') {
+                const target = /** @type {Element | null} */ (event.target);
+                if (target && target.tagName === 'IMG') {
                     if (!useObserver) {
                         debouncedUpdate();
                     } else {

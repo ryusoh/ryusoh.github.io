@@ -31,7 +31,8 @@
         "js/ambient/ambient.js",
         "js/mobile-dock.js",
         "js/scroll-reveal-icon.js",
-        "js/page-transition.js"
+        "js/page-transition.js",
+        "js/block-navigation.js"
     ],
     "exclude": ["node_modules", "js/vendor"]
 }

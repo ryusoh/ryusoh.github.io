@@ -133,6 +133,26 @@ interface Window {
     __MagneticNavForTesting?: {
         _resetCache: () => void;
     };
+    __BlockNavigationForTesting?: {
+        clampScrollTop: (value: number) => number;
+        isEditableActive: () => boolean;
+        shouldUseElement: (element: Element | null) => boolean;
+        checkElementMatches: (element: Element) => boolean;
+        shouldGroupWithLast: (element: Element, lastElement: Element | null) => boolean;
+        getStartIndex: () => number;
+        handleEscapeKey: (event: KeyboardEvent) => void;
+        debounce: (fn: (...args: any[]) => void, delay: number) => (...args: any[]) => void;
+        getIndexFromFallback: () => number;
+        calculateNextIndex: (key: string) => number;
+        scrollToIndex: (index: number) => void;
+        performScroll: (
+            target: HTMLElement,
+            isTopSentinel: boolean,
+            behavior: ScrollBehavior,
+            isFirstContentBlock: boolean
+        ) => void;
+        resetCache: () => void;
+    };
     __HoverPreviewForTesting?: unknown;
     ThumbHash?: unknown;
     ThumbHashInit?: {
