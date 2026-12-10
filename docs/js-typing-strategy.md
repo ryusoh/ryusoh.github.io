@@ -34,9 +34,31 @@ migrating to TypeScript, and how the whitelist grows.
   file out of the whitelist.
 - **Never add `@types/node`** — this is browser-only code; Node ambient types
   aren't needed and can drag in unrelated globals.
-- `js/vendor/**` is permanently excluded (third-party, not ours to type).
+- `js/vendor/**` is permanently excluded (third-party, not ours to type) —
+  first-party ES modules that import vendor code use a type-only `.d.ts`
+  shim instead (see "Vendor module shims" below).
 - Shared/global type declarations go in `js/types/*.d.ts` (type-only, `.d.ts`
   files are never served to the browser).
+
+## Vendor module shims
+
+First-party ES modules that statically or dynamically import vendored code
+would otherwise drag the vendor implementation into the `tsc` program —
+imported files are type-checked even when listed in `exclude`. A type-only
+`.d.ts` shadow next to the vendored file takes precedence in module
+resolution (TypeScript tries `cursor.d.ts` before `cursor.js`), so the
+vendored implementation never enters the program and the first-party
+importer can be whitelisted.
+
+- `js/vendor/cursor.d.ts` shadows `cursor.js` for `js/cursor-init.js`.
+- `js/vendor/three.module.min.d.ts` shadows `three.module.min.js` for
+  `js/ambient/quantum_particles.js`.
+- Shims are scoped to the API surface the first-party importer actually
+  uses and are consumed by `tsc --checkJs` only — the vendored `.js` stays
+  untouched.
+- Vendor code consumed as page globals (loaded via `<script>` tags, e.g.
+  `SplitText`, `Sketch`) stays in `js/types/globals.d.ts`; only module
+  imports need shims.
 
 ## Expanding the whitelist
 

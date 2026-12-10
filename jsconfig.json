@@ -32,7 +32,9 @@
         "js/mobile-dock.js",
         "js/scroll-reveal-icon.js",
         "js/page-transition.js",
-        "js/block-navigation.js"
+        "js/block-navigation.js",
+        "js/cursor-init.js",
+        "js/ambient/quantum_particles.js"
     ],
     "exclude": ["node_modules", "js/vendor"]
 }
