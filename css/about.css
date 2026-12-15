@@ -122,6 +122,12 @@
 .about-exhibition-venue {
     font-size: 0.88rem;
     letter-spacing: 0.03em;
+    text-wrap: pretty;
+}
+
+.about-exhibition-segment {
+    display: inline-block;
+    white-space: nowrap;
 }
 
 .about-exhibition-date {
