@@ -3,6 +3,12 @@
 Hard-won gotchas for this repo's Jest suite (`tests/js/`, jest-environment-jsdom 30).
 Add a dated entry when you hit a new one.
 
+## 2026-12-15 — `jest.useFakeTimers()` replaces `requestAnimationFrame` with a timer-driven implementation
+
+**Problem:** Under `jest.useFakeTimers()`, `window.requestAnimationFrame` is managed by Jest's fake-timer queue rather than a `jest.fn()` spy, so `window.requestAnimationFrame.mock` is `undefined` and `rAF`-scheduled DOM writes (such as `touchmove` pull transforms) will not flush until fake time advances.
+
+**Fix:** Call `jest.advanceTimersByTime(16)` after dispatching events that schedule `requestAnimationFrame` inside a fake-timer test, and call `jest.useRealTimers()` at the end of the test.
+
 ## 2026-12-15 — jsdom `document.readyState` is `'complete'` and `window.__*ForTesting` hooks are partial
 
 **Problem:** In `jest.isolateModules(...)` tests for DOM scripts (such as `js/block-navigation.js`), spying on `document.addEventListener('DOMContentLoaded', ...)` and calling `domReadyCb()` throws `TypeError: domReadyCb is not a function` because jsdom's `document.readyState` defaults to `'complete'`, causing the module to run `init()` synchronously at `require()` time. Additionally, `window.__BlockNavigationForTesting` exposes only a curated subset of helpers (for example, `performScroll` and `shouldUseElement`, not `collectBlocks` or `scrollFallback`).
