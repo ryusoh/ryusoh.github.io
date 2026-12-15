@@ -3,6 +3,12 @@
 Hard-won gotchas for this repo's Jest suite (`tests/js/`, jest-environment-jsdom 30).
 Add a dated entry when you hit a new one.
 
+## 2026-12-15 — jsdom `document.readyState` is `'complete'` and `window.__*ForTesting` hooks are partial
+
+**Problem:** In `jest.isolateModules(...)` tests for DOM scripts (such as `js/block-navigation.js`), spying on `document.addEventListener('DOMContentLoaded', ...)` and calling `domReadyCb()` throws `TypeError: domReadyCb is not a function` because jsdom's `document.readyState` defaults to `'complete'`, causing the module to run `init()` synchronously at `require()` time. Additionally, `window.__BlockNavigationForTesting` exposes only a curated subset of helpers (for example, `performScroll` and `shouldUseElement`, not `collectBlocks` or `scrollFallback`).
+
+**Fix:** Guard `if (domReadyCb) { domReadyCb(); }` after `require(...)` (while still spying on `document.addEventListener` before `require` so `keydown` listeners are captured cleanly without leaking onto global `document`). Test unexported helpers either in the `vm.createContext` harness or through public/exported entrypoints (such as dispatching `keydown` or calling `performScroll` with a throwing `scrollIntoView` mock).
+
 ## 2026-10-10 — Caching DOM queries/nodes in module scope orphans nodes across test teardowns
 
 **Problem:** Caching DOM query results or node references (`document.querySelector(...)`, `document.getElementById(...)`) at module scope in application code can break the Jest suite. JSDOM tears down and rebuilds the DOM between test files and test resets, leaving cached module-level references pointing to detached, orphaned nodes. Subsequent tests attempting to read or manipulate these cached nodes fail silently or produce stale state.
@@ -36,7 +42,8 @@ tests colliding on the same fixture ID risk deleting test assets during teardown
    artifacts.
 3. **Ephemeral Builder Workspace (`p98`)**: Reserved exclusively for dynamic
    page-builder tests (`tests/js/page-builder.test.js`) that create and teardown
-   temporary HTML, markdown, and image directories.
+   temporary HTML, markdown, and image directories (`assets/img/p98/` and
+   `/p98/` are gitignored as a safety net against interrupted test runs).
 4. **Asset & Acceptance Filters**: `scripts/build-images.mjs`,
    `scripts/generate-thumbhashes.mjs`, and all acceptance test scanners must
    explicitly filter out both `p99` and `p98` so synthetic test assets are never

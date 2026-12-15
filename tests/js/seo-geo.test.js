@@ -234,12 +234,16 @@ describe('SEO & GEO Site Infrastructure', () => {
 
         const exhibitionItems = Array.from(document.querySelectorAll('.about-exhibition-list li'));
         expect(exhibitionItems).toHaveLength(4);
-        for (const item of exhibitionItems) {
+        for (const [index, item] of exhibitionItems.entries()) {
             const header = item.querySelector('.about-exhibition-header');
             expect(header).not.toBeNull();
             expect(header.querySelector('.about-series-title')).not.toBeNull();
             expect(header.querySelector('.about-exhibition-date')).not.toBeNull();
-            expect(item.querySelector('.about-exhibition-venue')).not.toBeNull();
+            const venue = item.querySelector('.about-exhibition-venue');
+            expect(venue).not.toBeNull();
+            expect(venue.textContent).toContain(
+                exhibitions[index].location.address.addressLocality
+            );
         }
     });
 
