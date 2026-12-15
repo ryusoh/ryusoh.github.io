@@ -281,6 +281,7 @@ export async function validateAllPages() {
             'ProfilePage',
             'Person',
             'WebSite',
+            'ExhibitionEvent',
         ]);
     }
 

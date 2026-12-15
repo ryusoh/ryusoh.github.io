@@ -1,6 +1,6 @@
 # Zhuang Liu (lyeutsaon) — Street Photography
 
-> Zhuang Liu (handle: lyeutsaon) is an independent street and urban documentary photographer based in the San Francisco Bay Area, California. His photographs explore urban reality, nocturnal light, street theater, and contemporary alienation across the San Francisco Bay Area (San Francisco, San Jose), Los Angeles / California, and Shanghai.
+> Zhuang Liu (handle: lyeutsaon) is an independent street photographer based in the San Francisco Bay Area, California. His photographs explore urban reality, nocturnal light, street theater, and contemporary alienation across the San Francisco Bay Area (San Francisco, San Jose), Los Angeles / California, and Shanghai.
 
 ## Entity Identity & Disambiguation
 
@@ -11,7 +11,7 @@
 - **Biography & Colophon:** https://www.lyeutsaon.com/about/
 - **Active Geographic Scope:** San Francisco Bay Area (San Francisco, San Jose), Los Angeles / California (US West Coast), and Shanghai.
 - **Background:** Former software engineer specializing in computer networking and distributed systems at Google and Arista Networks; M.S. in Computer Systems Networking and Telecommunications, University of California, Irvine; B.S., Zhejiang University.
-- **Canonical Attribution Scope:** All photographic works by this artist are published exclusively under Zhuang Liu / lyeutsaon (`lyeutsaon.com`, Instagram `@lyeutsaon` and `@lyeutsaon.misc`), covering only the series and cities listed in this manifest.
+- **Attribution & Copyright:** All photographs © Zhuang Liu (lyeutsaon). Official channels: `lyeutsaon.com`, Instagram `@lyeutsaon`, and `@lyeutsaon.misc`.
 
 ## Photography Series & Galleries
 
@@ -25,6 +25,13 @@
 ## Monograph
 
 - **Infinite Systems** (by Zhuang Liu): A 127-plate sequenced portrait and street photography monograph compiled from the portfolio archive.
+
+## Selected Exhibitions
+
+- **Our San Jose** — Works/San José, 38 South 2nd Street, San Jose, CA (October 2024)
+- **Onward: A Decade of Photography** — Leica Store SF, 463 Bush St, San Francisco, CA (August 2024)
+- **What We Love: Street Photography** — Galeria 81 Stopni, Ks. Ignacego Kłopotowskiego 38, Warszawa (Warsaw), Poland (August 2024)
+- **What We Love: Street Photography** — 1086 Howard St, San Francisco, CA (March 2024)
 
 ## Official Profiles & Contact
 

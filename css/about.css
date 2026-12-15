@@ -88,6 +88,24 @@
     font-size: 0.98rem;
     font-weight: 700;
     letter-spacing: 0.05em;
+    color: #fff;
+}
+
+.about-exhibition-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 16px;
+}
+
+.about-exhibition-venue {
+    min-width: 0;
+}
+
+.about-exhibition-date {
+    flex-shrink: 0;
+    white-space: nowrap;
+    color: rgba(255, 255, 255, 0.56);
 }
 
 .about-colophon a,
@@ -136,5 +154,10 @@
 
     .about-colophon p {
         font-size: 0.94rem;
+    }
+
+    .about-exhibition-meta {
+        flex-direction: column;
+        gap: 4px;
     }
 }

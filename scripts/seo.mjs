@@ -14,6 +14,58 @@ const PERSON_PORTRAIT_URL = `${SITE_ORIGIN}/assets/img/p5/DSCF9004-3.jpg`;
 const PERSON_PORTRAIT_WIDTH = 1946;
 const PERSON_PORTRAIT_HEIGHT = 1297;
 
+const SELECTED_EXHIBITIONS = [
+    {
+        id: 'exhibition-our-san-jose-2024',
+        name: 'Our San Jose',
+        startDate: '2024-10',
+        displayDate: 'October 2024',
+        venueName: 'Works/San José',
+        streetAddress: '38 South 2nd Street',
+        locality: 'San Jose',
+        region: 'CA',
+        country: 'US',
+        llmsLocation: 'Works/San José, 38 South 2nd Street, San Jose, CA',
+    },
+    {
+        id: 'exhibition-onward-2024',
+        name: 'Onward: A Decade of Photography',
+        startDate: '2024-08',
+        displayDate: 'August 2024',
+        venueName: 'Leica Store SF',
+        streetAddress: '463 Bush St',
+        locality: 'San Francisco',
+        region: 'CA',
+        country: 'US',
+        llmsLocation: 'Leica Store SF, 463 Bush St, San Francisco, CA',
+    },
+    {
+        id: 'exhibition-what-we-love-warsaw-2024',
+        name: 'What We Love: Street Photography',
+        startDate: '2024-08',
+        displayDate: 'August 2024',
+        venueName: 'Galeria 81 Stopni',
+        streetAddress: 'Ks. Ignacego Kłopotowskiego 38',
+        locality: 'Warszawa',
+        region: null,
+        country: 'PL',
+        llmsLocation:
+            'Galeria 81 Stopni, Ks. Ignacego Kłopotowskiego 38, Warszawa (Warsaw), Poland',
+    },
+    {
+        id: 'exhibition-what-we-love-sf-2024',
+        name: 'What We Love: Street Photography',
+        startDate: '2024-03',
+        displayDate: 'March 2024',
+        venueName: '1086 Howard St',
+        streetAddress: '1086 Howard St',
+        locality: 'San Francisco',
+        region: 'CA',
+        country: 'US',
+        llmsLocation: '1086 Howard St, San Francisco, CA',
+    },
+];
+
 /**
  * Returns true if HTML contains a robots or googlebot meta tag with a noindex directive.
  * @param {string} html
@@ -254,11 +306,11 @@ export function buildPersonEntity() {
             height: PERSON_PORTRAIT_HEIGHT,
             caption: 'Self-portrait by street photographer Zhuang Liu (lyeutsaon)',
         },
-        jobTitle: 'Street and Urban Documentary Photographer',
+        jobTitle: 'Street Photographer',
         description:
-            'Zhuang Liu (lyeutsaon) is an independent street and urban documentary photographer based in the San Francisco Bay Area, working across San Francisco, San Jose, Los Angeles, and Shanghai. Moving between high-contrast monochrome, slow-shutter kinetic blur, and direct flash, his long-form visual essays include the 127-plate monograph Infinite Systems. Previously a computer networking and distributed systems software engineer at Google and Arista Networks (M.S. UC Irvine, B.S. Zhejiang University).',
+            'Zhuang Liu (lyeutsaon) is an independent street photographer based in the San Francisco Bay Area, working across San Francisco, San Jose, Los Angeles, and Shanghai. Moving between high-contrast monochrome, slow-shutter kinetic blur, and direct flash, his long-form visual essays include the 127-plate monograph Infinite Systems. His work has been exhibited in San Francisco (including Leica Store SF), San Jose (Works/San José), and Warsaw (Galeria 81 Stopni). Previously a computer networking and distributed systems software engineer at Google and Arista Networks (M.S. UC Irvine, B.S. Zhejiang University).',
         disambiguatingDescription:
-            'San Francisco Bay Area street and urban documentary photographer publishing as lyeutsaon at lyeutsaon.com and @lyeutsaon on Instagram; former computer networking software engineer at Google and Arista Networks, alumnus of University of California, Irvine and Zhejiang University.',
+            'San Francisco Bay Area street photographer publishing as lyeutsaon at lyeutsaon.com and @lyeutsaon on Instagram; former computer networking software engineer at Google and Arista Networks, alumnus of University of California, Irvine and Zhejiang University.',
         homeLocation: {
             '@type': 'Place',
             name: 'San Francisco Bay Area, California, USA',
@@ -289,7 +341,6 @@ export function buildPersonEntity() {
         ],
         knowsAbout: [
             'Street Photography',
-            'Urban Documentary Photography',
             'West Coast Street Culture',
             'Black and White Photography',
             'High-Contrast Monochrome Photography',
@@ -306,6 +357,33 @@ export function buildPersonEntity() {
 }
 
 /**
+ * Builds the canonical Schema.org ExhibitionEvent nodes for Zhuang Liu's selected exhibitions.
+ */
+export function buildExhibitionEntities() {
+    return SELECTED_EXHIBITIONS.map((ex) => {
+        const address = {
+            '@type': 'PostalAddress',
+            streetAddress: ex.streetAddress,
+            addressLocality: ex.locality,
+            ...(ex.region ? { addressRegion: ex.region } : {}),
+            addressCountry: ex.country,
+        };
+        return {
+            '@type': 'ExhibitionEvent',
+            '@id': `${SITE_ORIGIN}/#${ex.id}`,
+            name: ex.name,
+            startDate: ex.startDate,
+            contributor: { '@id': PERSON_ID },
+            location: {
+                '@type': 'Place',
+                name: ex.venueName,
+                address,
+            },
+        };
+    });
+}
+
+/**
  * Builds the canonical Schema.org Book node for the Infinite Systems monograph.
  */
 export function buildMonographEntity() {
@@ -318,7 +396,7 @@ export function buildMonographEntity() {
         creator: { '@id': PERSON_ID },
         publisher: { '@id': PERSON_ID },
         inLanguage: ['en', 'zh-Hant'],
-        genre: ['Street Photography', 'Urban Documentary Photography', 'Photography Monograph'],
+        genre: ['Street Photography', 'Photography Monograph'],
         description:
             'A 127-plate sequenced portrait and street photography monograph by Zhuang Liu (lyeutsaon), compiled from the six portfolio series.',
         isPartOf: { '@id': WEBSITE_ID },
@@ -367,7 +445,7 @@ export function buildHomeJsonLd(projects) {
                 url: `${SITE_ORIGIN}/`,
                 name: 'Zhuang Liu',
                 description:
-                    'Portfolio of street and urban documentary photography series by Zhuang Liu (lyeutsaon) — nocturnal light, high-contrast monochrome, slow-shutter kinetic blur, and direct flash across the San Francisco Bay Area, Los Angeles, and Shanghai, including the 127-plate monograph Infinite Systems.',
+                    'Portfolio of street photography series by Zhuang Liu (lyeutsaon) — nocturnal light, high-contrast monochrome, slow-shutter kinetic blur, and direct flash across the San Francisco Bay Area, Los Angeles, and Shanghai, including the 127-plate monograph Infinite Systems.',
                 isPartOf: { '@id': WEBSITE_ID },
                 about: { '@id': PERSON_ID },
                 creator: { '@id': PERSON_ID },
@@ -427,6 +505,7 @@ export function buildAboutJsonLd(projects) {
             },
             buildPersonEntity(),
             buildWebsiteEntity(),
+            ...buildExhibitionEntities(),
         ],
     };
 }
@@ -591,7 +670,7 @@ export function buildLlmsTxt(projectEntries) {
 
     return `# Zhuang Liu (lyeutsaon) — Street Photography
 
-> Zhuang Liu (handle: lyeutsaon) is an independent street and urban documentary photographer based in the San Francisco Bay Area, California. His photographs explore urban reality, nocturnal light, street theater, and contemporary alienation across the San Francisco Bay Area (San Francisco, San Jose), Los Angeles / California, and Shanghai.
+> Zhuang Liu (handle: lyeutsaon) is an independent street photographer based in the San Francisco Bay Area, California. His photographs explore urban reality, nocturnal light, street theater, and contemporary alienation across the San Francisco Bay Area (San Francisco, San Jose), Los Angeles / California, and Shanghai.
 
 ## Entity Identity & Disambiguation
 
@@ -602,7 +681,7 @@ export function buildLlmsTxt(projectEntries) {
 - **Biography & Colophon:** ${ABOUT_URL}
 - **Active Geographic Scope:** San Francisco Bay Area (San Francisco, San Jose), Los Angeles / California (US West Coast), and Shanghai.
 - **Background:** Former software engineer specializing in computer networking and distributed systems at Google and Arista Networks; M.S. in Computer Systems Networking and Telecommunications, University of California, Irvine; B.S., Zhejiang University.
-- **Canonical Attribution Scope:** All photographic works by this artist are published exclusively under Zhuang Liu / lyeutsaon (\`lyeutsaon.com\`, Instagram \`@lyeutsaon\` and \`@lyeutsaon.misc\`), covering only the series and cities listed in this manifest.
+- **Attribution & Copyright:** All photographs © Zhuang Liu (lyeutsaon). Official channels: \`lyeutsaon.com\`, Instagram \`@lyeutsaon\`, and \`@lyeutsaon.misc\`.
 
 ## Photography Series & Galleries
 
@@ -611,6 +690,12 @@ ${seriesBullets}
 ## Monograph
 
 - **Infinite Systems** (by Zhuang Liu): A 127-plate sequenced portrait and street photography monograph compiled from the portfolio archive.
+
+## Selected Exhibitions
+
+${SELECTED_EXHIBITIONS.map(
+    (ex) => `- **${ex.name}** — ${ex.llmsLocation} (${ex.displayDate})`
+).join('\n')}
 
 ## Official Profiles & Contact
 

@@ -56,6 +56,9 @@ describe('SEO & GEO Site Infrastructure', () => {
         expect(person.disambiguatingDescription).toMatch(/lyeutsaon\.com/);
         expect(person.disambiguatingDescription).toMatch(/Google/);
         expect(person.disambiguatingDescription).toMatch(/Arista Networks/);
+        expect(person.jobTitle).toBe('Street Photographer');
+        expect(person.knowsAbout).not.toContain('Urban Documentary Photography');
+        expect(indexHtml).not.toMatch(/documentary/i);
         expect(person.alumniOf).toHaveLength(2);
         expect(person.alumniOf.map((a) => a.name)).toEqual([
             'University of California, Irvine',
@@ -156,6 +159,13 @@ describe('SEO & GEO Site Infrastructure', () => {
         expect(bodyText).toContain('Zhejiang University');
         expect(bodyText).toContain('linkedin.com/in/zhuangliudev');
         expect(bodyText).toContain('github.com/ryusoh');
+        expect(bodyText).toContain('Our San Jose');
+        expect(bodyText).toContain('Works/San José');
+        expect(bodyText).toContain('Onward: A Decade of Photography');
+        expect(bodyText).toContain('Leica Store SF');
+        expect(bodyText).toContain('What We Love: Street Photography');
+        expect(bodyText).toContain('Galeria 81 Stopni');
+        expect(bodyText).toContain('1086 Howard St');
         expect(bodyText).not.toContain('hotsauceliuliu');
 
         const aboutCss = fs.readFileSync(path.join(ROOT_DIR, 'css', 'about.css'), 'utf8');
@@ -172,10 +182,16 @@ describe('SEO & GEO Site Infrastructure', () => {
             expect(robotsMeta.getAttribute('content')).not.toMatch(/\bnoindex\b/i);
         }
 
+        expect(aboutHtml).not.toMatch(/documentary/i);
         const ld = parseJsonLd(aboutHtml);
         const profilePage = ld['@graph'].find((n) => n['@type'] === 'ProfilePage');
         expect(profilePage).toBeDefined();
         expect(profilePage.mainEntity).toEqual({ '@id': PERSON_ID });
+        const exhibitions = ld['@graph'].filter((n) => n['@type'] === 'ExhibitionEvent');
+        expect(exhibitions).toHaveLength(4);
+        for (const exhibition of exhibitions) {
+            expect(exhibition.contributor).toEqual({ '@id': PERSON_ID });
+        }
     });
 
     test('all active gallery pages emit absolute OG images, ImageGallery JSON-LD, and hydrated commentary alt text', () => {
@@ -232,7 +248,12 @@ describe('SEO & GEO Site Infrastructure', () => {
         expect(llms).toContain('Arista Networks');
         expect(llms).toContain('University of California, Irvine');
         expect(llms).toContain('Zhejiang University');
+        expect(llms).toContain('## Selected Exhibitions');
+        expect(llms).toContain('Leica Store SF');
+        expect(llms).toContain('Works/San José');
+        expect(llms).toContain('Galeria 81 Stopni');
         expect(llms).not.toContain('hotsauceliuliu');
+        expect(llms).not.toMatch(/documentary/i);
         expect(llmsFull).toContain('# Complete Series & Plate Catalog');
 
         for (const page of getActiveProjectIds()) {

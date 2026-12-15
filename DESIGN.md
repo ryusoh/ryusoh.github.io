@@ -1,7 +1,7 @@
 ---
 version: alpha
 name: Zhuang Liu Photography Portfolio
-description: Hardboiled, void-black street and urban documentary photography portfolio with expressive Syne + Glow Sans SC typography, frosted navigation docks, animated film grain, and zero decorative chrome.
+description: Hardboiled, void-black street photography portfolio with expressive Syne + Glow Sans SC typography, frosted navigation docks, animated film grain, and zero decorative chrome.
 colors:
     primary: '#ce2323'
     secondary: '#a7dfe4'
@@ -131,7 +131,7 @@ components:
 
 ## Overview
 
-This repository (`ryusoh.github.io` / `lyeutsaon.com`) is a static, vanilla-JS/CSS street and urban documentary photography portfolio served by GitHub Pages (no framework, no bundler, plain `<script>` tags). It ships three visual surfaces:
+This repository (`ryusoh.github.io` / `lyeutsaon.com`) is a static, vanilla-JS/CSS street photography portfolio served by GitHub Pages (no framework, no bundler, plain `<script>` tags). It ships three visual surfaces:
 
 - **`/` (`index.html`, `css/main_style.css`):** Full-viewport photographic backdrop (`#mimida` with AVIF/WebP/JPEG `image-set()` and ThumbHash blur-up), hover-revealed left-rail navigation dock (`#cont`), desktop hover thumbnail carousel (`#hover-carousel`), top-right floating social dock, and desktop ambient canvas.
 - **`/p1/`–`/p6/` (`scripts/templates/portfolio-shell.html`, `css/style.css`, `css/header.css`):** Single-column `750px` photography galleries with centralized vertical spacing (`--gallery-block-gap`), responsive `<picture>` stacks, frosted `.photo-credit` badges, blockquotes, Lenis smooth scroll, and scroll-reveal footer.

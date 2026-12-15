@@ -4,7 +4,6 @@ description: "I Do Not Care If We Go Down in History as Barbarians - A street ph
 keywords:
   - "San Francisco"
   - "SFBA"
-  - "documentary photography"
 ---
 
 > “I Do Not Care If We Go Down in History as Barbarians” is a long-standing street photography project dedicated to capturing and encapsulating the vanity, bewilderment, angst, and pain of the time we live in, intertwining with culture and zeitgeist of the modern-day SFBA and the photographer’s own weltanschauung, prise de risque, and upbringing. To carry out the project, Zhuang has been extensively and relentlessly pounding the pavements of San Francisco, San Jose, and beyond. Zhuang seeks to draw from the characters, the scenes, and the light in the photographs to articulate a statement, to make some noise, and to celebrate worlds that often go unseen.
