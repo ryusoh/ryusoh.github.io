@@ -15,6 +15,7 @@
 
 .about-colophon section {
     margin: 0 0 36px;
+    scroll-margin-top: 96px;
 }
 
 .about-portrait {

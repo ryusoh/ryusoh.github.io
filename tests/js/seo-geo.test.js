@@ -185,6 +185,13 @@ describe('SEO & GEO Site Infrastructure', () => {
             expect(robotsMeta.getAttribute('content')).not.toMatch(/\bnoindex\b/i);
         }
 
+        expect(document.querySelector('script[src="../js/block-navigation.js"]')).not.toBeNull();
+        const introHeader = document.querySelector('.intro-header');
+        expect(introHeader.getAttribute('data-block-nav')).toBe('ignore');
+        const sections = Array.from(document.querySelectorAll('.about-colophon > section'));
+        expect(sections).toHaveLength(5);
+        expect(sections.every((s) => s.getAttribute('data-block-nav') === 'block')).toBe(true);
+
         expect(aboutHtml).not.toMatch(/documentary/i);
 
         const portrait = document.querySelector('.about-portrait img');

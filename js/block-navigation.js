@@ -469,14 +469,50 @@
 
     /**
      * @param {HTMLElement} target
+     * @param {boolean} isFirstContentBlock
+     * @returns {boolean}
+     */
+    function shouldAlignStart(target, isFirstContentBlock) {
+        if (isFirstContentBlock) {
+            return true;
+        }
+        if (typeof target.getAttribute === 'function') {
+            const align = target.getAttribute('data-block-nav-align');
+            if (align === 'start') {
+                return true;
+            }
+            if (align === 'center') {
+                return false;
+            }
+        }
+        return typeof target.tagName === 'string' && target.tagName.toUpperCase() === 'SECTION';
+    }
+
+    /**
+     * @param {HTMLElement} target
      * @param {ScrollBehavior} behavior
      * @param {boolean} isFirstContentBlock
      */
     function scrollFallback(target, behavior, isFirstContentBlock) {
         const rect = target.getBoundingClientRect();
         const elementHeight = rect.height || target.offsetHeight || 0;
-        const offset = isFirstContentBlock
-            ? 0
+        const alignStart = shouldAlignStart(target, isFirstContentBlock);
+        let scrollMarginTop = 0;
+        if (
+            alignStart &&
+            !isFirstContentBlock &&
+            typeof window !== 'undefined' &&
+            typeof window.getComputedStyle === 'function' &&
+            typeof Element !== 'undefined' &&
+            target instanceof Element
+        ) {
+            const parsedMargin = Number.parseFloat(window.getComputedStyle(target).scrollMarginTop);
+            if (Number.isFinite(parsedMargin) && parsedMargin > 0) {
+                scrollMarginTop = parsedMargin;
+            }
+        }
+        const offset = alignStart
+            ? scrollMarginTop
             : Math.max(0, (cachedInnerHeight - Math.max(elementHeight, 1)) / 2);
         const top = clampScrollTop(rect.top + window.scrollY - offset);
         window.scrollTo({
@@ -495,10 +531,13 @@
         if (isTopSentinel) {
             window.scrollTo({ top: 0, behavior });
         } else {
+            const blockAlignment = shouldAlignStart(target, isFirstContentBlock)
+                ? 'start'
+                : 'center';
             try {
                 target.scrollIntoView({
                     behavior,
-                    block: isFirstContentBlock ? 'start' : 'center',
+                    block: blockAlignment,
                     inline: 'nearest',
                 });
             } catch (error) {

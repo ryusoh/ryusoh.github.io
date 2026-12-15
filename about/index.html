@@ -168,7 +168,7 @@
         <div id="top-bar-bg" aria-hidden="true"></div>
 
         <main id="main" class="article-container" tabindex="-1">
-            <header class="intro-header">
+            <header class="intro-header" data-block-nav="ignore">
                 <div class="container-narrow">
                     <div class="post-heading">
                         <h1>ABOUT &amp; COLOPHON</h1>
@@ -178,7 +178,7 @@
 
             <article>
                 <div class="container-narrow post-content about-colophon">
-                    <section aria-labelledby="bio-heading">
+                    <section aria-labelledby="bio-heading" data-block-nav="block">
                         <h2 id="bio-heading">Biography</h2>
                         <p class="about-lead">
                             Zhuang Liu (<span lang="zh-Hans">刘壮</span> /
@@ -245,7 +245,7 @@
                         </p>
                     </section>
 
-                    <section aria-labelledby="series-heading">
+                    <section aria-labelledby="series-heading" data-block-nav="block">
                         <h2 id="series-heading">Series</h2>
                         <ul class="about-series-list">
                             <li>
@@ -320,7 +320,7 @@
                         </ul>
                     </section>
 
-                    <section aria-labelledby="monograph-heading">
+                    <section aria-labelledby="monograph-heading" data-block-nav="block">
                         <h2 id="monograph-heading">Monograph</h2>
                         <p>
                             <em>Infinite Systems</em> — A 127-plate sequenced street photography
@@ -329,7 +329,7 @@
                         </p>
                     </section>
 
-                    <section aria-labelledby="exhibitions-heading">
+                    <section aria-labelledby="exhibitions-heading" data-block-nav="block">
                         <h2 id="exhibitions-heading">Exhibitions</h2>
                         <ul class="about-series-list about-exhibition-list">
                             <li>
@@ -386,7 +386,7 @@
                         </ul>
                     </section>
 
-                    <section aria-labelledby="channels-heading">
+                    <section aria-labelledby="channels-heading" data-block-nav="block">
                         <h2 id="channels-heading">Channels</h2>
                         <ul class="about-channel-list">
                             <li>
@@ -715,6 +715,7 @@
 
         <script type="module" src="../js/page-transition.js"></script>
         <script defer src="../js/ambient/loader.js"></script>
+        <script defer src="../js/block-navigation.js"></script>
         <script defer src="../js/preloader.js"></script>
         <script src="../js/vendor/gsap.min.js"></script>
         <script type="module" src="../js/cursor-init.js"></script>

@@ -958,6 +958,33 @@ describe('js/block-navigation.js', () => {
                 behavior: 'smooth',
             });
         });
+
+        test('should align SECTION elements to start even when not first block', () => {
+            mockTarget.tagName = 'SECTION';
+
+            testing.performScroll(mockTarget, false, 'smooth', false);
+
+            expect(mockTarget.scrollIntoView).toHaveBeenCalledWith({
+                behavior: 'smooth',
+                block: 'start',
+                inline: 'nearest',
+            });
+        });
+
+        test('should align elements with data-block-nav-align="start" to start', () => {
+            mockTarget.tagName = 'DIV';
+            mockTarget.getAttribute = jest.fn((attr) =>
+                attr === 'data-block-nav-align' ? 'start' : null
+            );
+
+            testing.performScroll(mockTarget, false, 'smooth', false);
+
+            expect(mockTarget.scrollIntoView).toHaveBeenCalledWith({
+                behavior: 'smooth',
+                block: 'start',
+                inline: 'nearest',
+            });
+        });
     });
 });
 
@@ -1520,6 +1547,196 @@ describe('block-navigation init and resize listeners', () => {
 
             window.addEventListener = originalAddEventListener;
             window.requestAnimationFrame = originalRAF;
+        });
+    });
+});
+
+describe('section block navigation', () => {
+    let originalScrollTo;
+    let originalInnerHeight;
+    let originalConsoleWarn;
+
+    beforeEach(() => {
+        originalScrollTo = window.scrollTo;
+        originalInnerHeight = window.innerHeight;
+        originalConsoleWarn = window.console.warn;
+    });
+
+    afterEach(() => {
+        window.scrollTo = originalScrollTo;
+        window.console.warn = originalConsoleWarn;
+        Object.defineProperty(window, 'innerHeight', {
+            value: originalInnerHeight,
+            configurable: true,
+        });
+        document.body.innerHTML = '';
+        jest.restoreAllMocks();
+    });
+
+    it('collects only data-block-nav="block" section elements on about layout and navigates between them', () => {
+        jest.isolateModules(() => {
+            document.body.innerHTML = `
+                <main id="main">
+                    <header class="intro-header" data-block-nav="ignore">
+                        <h1>ABOUT</h1>
+                    </header>
+                    <article>
+                        <div class="post-content about-colophon">
+                            <section id="bio" data-block-nav="block" style="scroll-margin-top: 96px;">
+                                <h2>Biography</h2>
+                                <p>Lead paragraph.</p>
+                                <figure class="about-portrait"><img alt="Portrait" /></figure>
+                            </section>
+                            <section id="series" data-block-nav="block" style="scroll-margin-top: 96px;">
+                                <h2>Series</h2>
+                                <ul><li>Item 1</li></ul>
+                            </section>
+                        </div>
+                    </article>
+                </main>
+            `;
+            Object.defineProperty(document.documentElement, 'scrollHeight', {
+                value: 2000,
+                configurable: true,
+            });
+            Object.defineProperty(window, 'innerHeight', {
+                value: 800,
+                configurable: true,
+            });
+            let currentScrollY = 0;
+            Object.defineProperty(window, 'scrollY', {
+                get: () => currentScrollY,
+                configurable: true,
+            });
+            window.scrollTo = jest.fn();
+
+            const header = document.querySelector('header.intro-header');
+            const bio = document.getElementById('bio');
+            const series = document.getElementById('series');
+            bio.scrollIntoView = jest.fn();
+            series.scrollIntoView = jest.fn();
+
+            let bioRect = { top: 200, bottom: 600, height: 400 };
+            let seriesRect = { top: 900, bottom: 1300, height: 400 };
+            header.getBoundingClientRect = jest.fn(() => ({ top: 0, bottom: 120, height: 120 }));
+            bio.getBoundingClientRect = jest.fn(() => bioRect);
+            series.getBoundingClientRect = jest.fn(() => seriesRect);
+
+            let domReadyCb;
+            let keydownCb;
+            jest.spyOn(document, 'addEventListener').mockImplementation((event, fn) => {
+                if (event === 'DOMContentLoaded') {
+                    domReadyCb = fn;
+                } else if (event === 'keydown') {
+                    keydownCb = fn;
+                }
+            });
+            jest.spyOn(window, 'addEventListener').mockImplementation(() => {});
+
+            require('../../js/block-navigation.js');
+            if (domReadyCb) {
+                domReadyCb();
+            }
+
+            const testingApi = window.__BlockNavigationForTesting;
+            expect(testingApi.shouldUseElement(header)).toBe(false);
+            expect(testingApi.shouldUseElement(bio)).toBe(true);
+            expect(testingApi.shouldUseElement(bio.querySelector('p'))).toBe(false);
+            expect(testingApi.shouldUseElement(bio.querySelector('img'))).toBe(false);
+            expect(testingApi.shouldUseElement(series)).toBe(true);
+            expect(testingApi.shouldUseElement(series.querySelector('li'))).toBe(false);
+
+            keydownCb({ key: 'ArrowDown', preventDefault: jest.fn() });
+            expect(bio.scrollIntoView).toHaveBeenCalledWith({
+                behavior: 'smooth',
+                block: 'start',
+                inline: 'nearest',
+            });
+
+            currentScrollY = 104;
+            bioRect = { top: 96, bottom: 496, height: 400 };
+            seriesRect = { top: 796, bottom: 1196, height: 400 };
+            keydownCb({ key: 'ArrowDown', preventDefault: jest.fn() });
+            expect(series.scrollIntoView).toHaveBeenCalledWith({
+                behavior: 'smooth',
+                block: 'start',
+                inline: 'nearest',
+            });
+        });
+    });
+
+    it('aligns section and data-block-nav-align="start" targets to start and honors scrollMarginTop in fallback', () => {
+        jest.isolateModules(() => {
+            document.body.innerHTML = `
+                <main id="main">
+                    <div class="post-content about-colophon">
+                        <section id="bio" data-block-nav="block" style="scroll-margin-top: 96px;">
+                            <h2>Biography</h2>
+                        </section>
+                        <section id="series" data-block-nav="block" style="scroll-margin-top: 96px;">
+                            <h2>Series</h2>
+                        </section>
+                        <div id="custom" data-block-nav="block" data-block-nav-align="start">Custom</div>
+                    </div>
+                </main>
+            `;
+            Object.defineProperty(document.documentElement, 'scrollHeight', {
+                value: 2000,
+                configurable: true,
+            });
+            Object.defineProperty(window, 'innerHeight', {
+                value: 800,
+                configurable: true,
+            });
+            Object.defineProperty(window, 'scrollY', {
+                value: 0,
+                configurable: true,
+            });
+            window.scrollTo = jest.fn();
+            window.console.warn = jest.fn();
+
+            let domReadyCb;
+            jest.spyOn(document, 'addEventListener').mockImplementation((event, fn) => {
+                if (event === 'DOMContentLoaded') {
+                    domReadyCb = fn;
+                }
+            });
+            jest.spyOn(window, 'addEventListener').mockImplementation(() => {});
+
+            require('../../js/block-navigation.js');
+            if (domReadyCb) {
+                domReadyCb();
+            }
+
+            const testingApi = window.__BlockNavigationForTesting;
+            const series = document.getElementById('series');
+            const custom = document.getElementById('custom');
+            series.scrollIntoView = jest.fn();
+            custom.scrollIntoView = jest.fn();
+
+            testingApi.performScroll(series, false, 'smooth', false);
+            expect(series.scrollIntoView).toHaveBeenCalledWith({
+                behavior: 'smooth',
+                block: 'start',
+                inline: 'nearest',
+            });
+
+            testingApi.performScroll(custom, false, 'smooth', false);
+            expect(custom.scrollIntoView).toHaveBeenCalledWith({
+                behavior: 'smooth',
+                block: 'start',
+                inline: 'nearest',
+            });
+
+            series.scrollIntoView = jest.fn(() => {
+                throw new Error('scrollIntoView unsupported');
+            });
+            series.getBoundingClientRect = jest.fn(() => ({ top: 400, height: 300 }));
+            testingApi.performScroll(series, false, 'smooth', false);
+            expect(window.scrollTo).toHaveBeenCalledWith({
+                top: 304,
+                behavior: 'smooth',
+            });
         });
     });
 });
