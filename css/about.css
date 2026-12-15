@@ -29,13 +29,13 @@
 }
 
 .about-colophon h2 {
-    margin: 0 0 14px;
+    margin: 0 0 16px;
     font-family: var(--about-font);
-    font-size: 0.82rem;
+    font-size: 1.25rem;
     font-weight: 700;
-    letter-spacing: 0.18em;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
-    color: rgba(255, 255, 255, 0.52);
+    color: var(--text-color);
 }
 
 .about-colophon p {
@@ -66,8 +66,8 @@
     color: #fff;
 }
 
-.about-series-list,
-.about-channel-list {
+.about-colophon .about-series-list,
+.about-colophon .about-channel-list {
     list-style: none;
     margin: 0;
     padding: 0;
@@ -175,6 +175,10 @@
 @media only screen and (max-width: 768px) {
     .about-colophon {
         padding: 4px 18px 36px;
+    }
+
+    .about-colophon h2 {
+        font-size: 1.1rem;
     }
 
     .about-colophon .about-lead {

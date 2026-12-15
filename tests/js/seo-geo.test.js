@@ -158,7 +158,7 @@ describe('SEO & GEO Site Infrastructure', () => {
         expect(bodyText).toContain('University of California, Irvine');
         expect(bodyText).toContain('Zhejiang University');
         expect(bodyText).toContain('linkedin.com/in/zhuangliudev');
-        expect(bodyText).toContain('github.com/ryusoh');
+        expect(document.querySelector('.about-channel-list a[href*="github.com"]')).toBeNull();
         expect(bodyText).toContain('Our San Jose');
         expect(bodyText).toContain('Works/San José');
         expect(bodyText).toContain('Onward: A Decade of Photography');
