@@ -107,13 +107,13 @@ gate: check test
 # tools/sync_commands.py. Fail if regeneration is not a no-op (content hash of
 # the tree before vs after), so the generated copy can never silently go stale.
 sync-check:
-	@before=$$(find .claude/commands -type f | LC_ALL=C sort | xargs shasum | shasum | cut -d' ' -f1); \
+	@before=$$(find .claude/commands .claude/rules .claude/settings.json -type f 2>/dev/null | LC_ALL=C sort | xargs shasum | shasum | cut -d' ' -f1); \
 	python3 tools/sync_commands.py >/dev/null; \
-	after=$$(find .claude/commands -type f | LC_ALL=C sort | xargs shasum | shasum | cut -d' ' -f1); \
+	after=$$(find .claude/commands .claude/rules .claude/settings.json -type f 2>/dev/null | LC_ALL=C sort | xargs shasum | shasum | cut -d' ' -f1); \
 	if [ "$$before" = "$$after" ]; then \
-		echo "sync-check: .claude/commands is up to date"; \
+		echo "sync-check: .claude/commands, .claude/rules, and .claude/settings.json are up to date"; \
 	else \
-		echo "sync-check FAIL: .claude/commands was stale and has been regenerated — commit the updated files (python3 tools/sync_commands.py)."; \
+		echo "sync-check FAIL: generated .claude/ files were stale and have been regenerated — commit the updated files (python3 tools/sync_commands.py)."; \
 		exit 1; \
 	fi
 

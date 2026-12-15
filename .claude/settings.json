@@ -1,0 +1,64 @@
+{
+    "permissions": {
+        "allow": [
+            "Bash(ls:*)",
+            "Bash(cat:*)",
+            "Bash(head:*)",
+            "Bash(tail:*)",
+            "Bash(wc:*)",
+            "Bash(find:*)",
+            "Bash(grep:*)",
+            "Bash(git status:*)",
+            "Bash(git ls-files:*)",
+            "Bash(git log:*)",
+            "Bash(git shortlog:*)",
+            "Bash(git diff:*)",
+            "Bash(make gate:*)",
+            "Bash(make check:*)",
+            "Bash(make type:*)",
+            "Bash(make test:*)",
+            "Bash(make lint:*)",
+            "Bash(make fix:*)",
+            "Bash(make lint-fix:*)",
+            "Bash(make fmt:*)",
+            "Bash(make sync-check:*)",
+            "Bash(make docs-check:*)",
+            "Bash(make design-check:*)",
+            "Bash(make depcheck:*)",
+            "Bash(npm test:*)",
+            "Bash(npx jest:*)",
+            "Bash(./scripts/run-npx.sh prettier:*)",
+            "Bash(./scripts/run-npx.sh eslint:*)",
+            "Bash(./scripts/run-npx.sh stylelint:*)",
+            "Bash(./scripts/run-npx.sh jest:*)",
+            "Bash(./scripts/run-npx.sh tsc:*)"
+        ],
+        "deny": [],
+        "ask": []
+    },
+    "hooks": {
+        "PreToolUse": [
+            {
+                "matcher": "Bash",
+                "hooks": [
+                    {
+                        "type": "command",
+                        "command": "cmd=$(jq -r '.tool_input.command // empty'); if printf '%s' \"$cmd\" | grep -qE '(^|[;&|[:space:]])git[[:space:]]+(reset[[:space:]]+--hard|clean[[:space:]]+-[a-zA-Z]*f|checkout[[:space:]]+--[[:space:]]+\\.|commit[[:space:]].*--no-verify|push[[:space:]].*--no-verify)'; then echo \"Blocked: destructive git reset/clean or --no-verify requires explicit user OK.\" >&2; exit 2; fi; exit 0"
+                    }
+                ]
+            }
+        ],
+        "PostToolUse": [
+            {
+                "matcher": "Edit|Write",
+                "hooks": [
+                    {
+                        "type": "command",
+                        "command": "f=$(jq -r '.tool_input.file_path // empty'); case \"$f\" in *.js|*.css|*.md|*.json) [ -f \"$f\" ] && ./scripts/run-npx.sh prettier --write \"$f\" >/dev/null 2>&1 ;; esac; exit 0",
+                        "statusMessage": "Formatting with prettier"
+                    }
+                ]
+            }
+        ]
+    }
+}

@@ -12,6 +12,7 @@ const fs = require('fs');
 const path = require('path');
 
 const REPO_ROOT = path.resolve(__dirname, '../..');
+const AGENTS_MD_MAX_BYTES = 10000;
 
 // Regex pattern to extract scripts/, tools/, bin/, or skill-scoped script paths from markdown text
 const SCRIPT_REF_PATTERN =
@@ -37,9 +38,11 @@ function collectMarkdownFiles(dir) {
 function getAllDocFiles() {
     const files = [path.join(REPO_ROOT, 'AGENTS.md')];
 
-    const skillsDir = path.join(REPO_ROOT, '.agents', 'skills');
-    if (fs.existsSync(skillsDir)) {
-        files.push(...collectMarkdownFiles(skillsDir));
+    for (const sub of ['rules', 'skills']) {
+        const dir = path.join(REPO_ROOT, '.agents', sub);
+        if (fs.existsSync(dir)) {
+            files.push(...collectMarkdownFiles(dir));
+        }
     }
 
     return files.filter((f) => fs.existsSync(f));
@@ -87,5 +90,11 @@ describe('doc-tool-references', () => {
 
         const missing = coreTools.filter((tool) => !fs.existsSync(path.join(REPO_ROOT, tool)));
         expect(missing).toEqual([]);
+    });
+
+    test('AGENTS.md stays under the auto-load byte ceiling (<= 10000 bytes)', () => {
+        const agentsPath = path.join(REPO_ROOT, 'AGENTS.md');
+        const size = fs.statSync(agentsPath).size;
+        expect(size).toBeLessThanOrEqual(AGENTS_MD_MAX_BYTES);
     });
 });

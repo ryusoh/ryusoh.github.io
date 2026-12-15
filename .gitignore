@@ -16,7 +16,9 @@ __pycache__/
 .vscode/
 .claude/*
 !.claude/commands/
+!.claude/rules/
 !.claude/skills
+!.claude/settings.json
 
 # Scratch Jest experiments (see CLAUDE.md) — never committed
 tests/js/_*.test.js
