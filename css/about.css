@@ -103,20 +103,28 @@
     color: #fff;
 }
 
-.about-exhibition-meta {
+.about-exhibition-header {
     display: flex;
     justify-content: space-between;
     align-items: baseline;
     gap: 16px;
+    margin-bottom: 4px;
+}
+
+.about-exhibition-header .about-series-title {
+    margin-bottom: 0;
+    min-width: 0;
 }
 
 .about-exhibition-venue {
-    min-width: 0;
+    font-size: 0.88rem;
+    letter-spacing: 0.03em;
 }
 
 .about-exhibition-date {
     flex-shrink: 0;
     white-space: nowrap;
+    font-size: 0.88rem;
     color: rgba(255, 255, 255, 0.56);
 }
 
@@ -190,8 +198,8 @@
         font-size: 0.94rem;
     }
 
-    .about-exhibition-meta {
+    .about-exhibition-header {
         flex-direction: column;
-        gap: 4px;
+        gap: 2px;
     }
 }

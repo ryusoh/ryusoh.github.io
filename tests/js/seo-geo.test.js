@@ -231,6 +231,16 @@ describe('SEO & GEO Site Infrastructure', () => {
         for (const exhibition of exhibitions) {
             expect(exhibition.contributor).toEqual({ '@id': PERSON_ID });
         }
+
+        const exhibitionItems = Array.from(document.querySelectorAll('.about-exhibition-list li'));
+        expect(exhibitionItems).toHaveLength(4);
+        for (const item of exhibitionItems) {
+            const header = item.querySelector('.about-exhibition-header');
+            expect(header).not.toBeNull();
+            expect(header.querySelector('.about-series-title')).not.toBeNull();
+            expect(header.querySelector('.about-exhibition-date')).not.toBeNull();
+            expect(item.querySelector('.about-exhibition-venue')).not.toBeNull();
+        }
     });
 
     test('all active gallery pages emit absolute OG images, ImageGallery JSON-LD, and hydrated commentary alt text', () => {

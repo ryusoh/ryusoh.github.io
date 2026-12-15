@@ -46,11 +46,10 @@ const SELECTED_EXHIBITIONS = [
         displayDate: 'August 2024',
         venueName: 'Galeria 81 Stopni',
         streetAddress: 'Ks. Ignacego Kłopotowskiego 38',
-        locality: 'Warszawa',
+        locality: 'Warsaw',
         region: null,
         country: 'PL',
-        llmsLocation:
-            'Galeria 81 Stopni, Ks. Ignacego Kłopotowskiego 38, Warszawa (Warsaw), Poland',
+        llmsLocation: 'Galeria 81 Stopni, Ks. Ignacego Kłopotowskiego 38, Warsaw, Poland',
     },
     {
         id: 'exhibition-what-we-love-sf-2024',
