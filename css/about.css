@@ -6,7 +6,7 @@
         'Helvetica Neue', Helvetica, Arial, sans-serif;
     max-width: 720px;
     margin: 0 auto;
-    padding: 8px 0 48px;
+    padding: 8px 0 28px;
     font-family: var(--about-font);
     font-weight: 700;
     color: rgba(255, 255, 255, 0.86);
@@ -16,6 +16,10 @@
 .about-colophon section {
     margin: 0 0 36px;
     scroll-margin-top: 96px;
+}
+
+.about-colophon section:last-child {
+    margin-bottom: 0;
 }
 
 .about-portrait {
@@ -67,8 +71,7 @@
     color: #fff;
 }
 
-.about-colophon .about-series-list,
-.about-colophon .about-channel-list {
+.about-colophon .about-series-list {
     list-style: none;
     margin: 0;
     padding: 0;
@@ -144,46 +147,17 @@
     text-decoration-color: #fff;
 }
 
-.about-channel-list li {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 4px;
-    margin: 0 0 14px;
-    padding: 0 0 14px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-    font-family: var(--about-font);
-    font-size: 0.96rem;
-    font-weight: 700;
-    line-height: 1.65;
-    letter-spacing: 0.05em;
-    color: rgba(255, 255, 255, 0.82);
-}
-
-.about-channel-list li:last-child {
-    border-bottom: 0;
-    margin-bottom: 0;
-    padding-bottom: 0;
-}
-
-.about-channel-label {
-    color: rgba(255, 255, 255, 0.56);
-}
-
-.about-channel-link {
-    overflow-wrap: anywhere;
-}
-
 .about-colophon .about-disambiguation {
-    margin: 36px 0 0;
+    margin: 0;
     font-size: 0.86rem;
     line-height: 1.65;
+    text-align: center;
     color: rgba(255, 255, 255, 0.58);
 }
 
 @media only screen and (max-width: 768px) {
     .about-colophon {
-        padding: 4px 18px 36px;
+        padding: 4px 18px 28px;
     }
 
     .about-colophon h2 {
@@ -196,6 +170,11 @@
 
     .about-colophon p {
         font-size: 0.94rem;
+    }
+
+    .about-colophon .about-disambiguation {
+        font-size: clamp(0.66rem, calc((100vw - 36px) / 31), 0.86rem);
+        letter-spacing: 0.02em;
     }
 
     .about-exhibition-header {

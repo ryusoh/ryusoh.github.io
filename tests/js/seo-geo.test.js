@@ -167,7 +167,10 @@ describe('SEO & GEO Site Infrastructure', () => {
         expect(bodyText).toContain('University of California, Irvine');
         expect(bodyText).toContain('Zhejiang University');
         expect(bodyText).toContain('linkedin.com/in/zhuangliudev');
-        expect(document.querySelector('.about-channel-list a[href*="github.com"]')).toBeNull();
+        expect(
+            document.querySelector('.about-disambiguation a[href="mailto:info@lyeutsaon.com"]')
+        ).not.toBeNull();
+        expect(document.querySelector('.about-colophon a[href*="github.com"]')).toBeNull();
         expect(bodyText).toContain('Our San Jose');
         expect(bodyText).toContain('Works/San José');
         expect(bodyText).toContain('Onward: A Decade of Photography');
@@ -184,7 +187,6 @@ describe('SEO & GEO Site Infrastructure', () => {
         expect(aboutCss).not.toMatch(/font-weight:\s*(?:400|500)\b/);
         expect(aboutCss).toMatch(/\.about-colophon em\s*\{[^}]*font-style:\s*normal/);
         expect(aboutCss).toMatch(/\.about-colophon\s+\.about-series-list/);
-        expect(aboutCss).toMatch(/\.about-colophon\s+\.about-channel-list/);
         expect(aboutCss).toMatch(/\.about-colophon\s+\.about-disambiguation/);
 
         const googlebotMeta = document.querySelector('meta[name="googlebot"]');
