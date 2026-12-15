@@ -18,7 +18,7 @@
 }
 
 .about-portrait {
-    margin: 0 0 36px;
+    margin: 24px 0;
     padding: 0;
     line-height: 0;
 }
@@ -136,7 +136,13 @@
 }
 
 .about-channel-list li {
-    margin: 0 0 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    margin: 0 0 14px;
+    padding: 0 0 14px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
     font-family: var(--about-font);
     font-size: 0.96rem;
     font-weight: 700;
@@ -145,13 +151,25 @@
     color: rgba(255, 255, 255, 0.82);
 }
 
-.about-disambiguation {
-    margin-top: 20px;
-    padding-top: 18px;
-    border-top: 1px solid rgba(255, 255, 255, 0.1);
-    font-size: 0.86rem !important;
-    line-height: 1.65 !important;
-    color: rgba(255, 255, 255, 0.58) !important;
+.about-channel-list li:last-child {
+    border-bottom: 0;
+    margin-bottom: 0;
+    padding-bottom: 0;
+}
+
+.about-channel-label {
+    color: rgba(255, 255, 255, 0.56);
+}
+
+.about-channel-link {
+    overflow-wrap: anywhere;
+}
+
+.about-colophon .about-disambiguation {
+    margin: 36px 0 0;
+    font-size: 0.86rem;
+    line-height: 1.65;
+    color: rgba(255, 255, 255, 0.58);
 }
 
 @media only screen and (max-width: 768px) {

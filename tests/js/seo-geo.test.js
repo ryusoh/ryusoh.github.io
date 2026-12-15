@@ -187,18 +187,16 @@ describe('SEO & GEO Site Infrastructure', () => {
         const portrait = document.querySelector('.about-portrait img');
         expect(portrait).not.toBeNull();
         expect(portrait.getAttribute('src')).toBe('/assets/img/about/about.jpg');
-        expect(portrait.getAttribute('width')).toBe('1280');
-        expect(portrait.getAttribute('height')).toBe('1700');
+        expect(portrait.getAttribute('width')).toBe('2048');
+        expect(portrait.getAttribute('height')).toBe('1365');
         expect((portrait.getAttribute('alt') || '').trim().length).toBeGreaterThan(0);
         expect(portrait.getAttribute('data-thumbhash')).toBeTruthy();
 
-        const orderNodes = [
-            ...document.querySelectorAll('#bio-heading, .about-portrait, #series-heading'),
-        ];
-        expect(orderNodes).toHaveLength(3);
-        expect(orderNodes[0].id).toBe('bio-heading');
-        expect(orderNodes[1].classList.contains('about-portrait')).toBe(true);
-        expect(orderNodes[2].id).toBe('series-heading');
+        const bioSection = document.querySelector('[aria-labelledby="bio-heading"]');
+        const portraitFigure = bioSection.querySelector('.about-portrait');
+        expect(portraitFigure).not.toBeNull();
+        expect(portraitFigure.previousElementSibling.classList.contains('about-lead')).toBe(true);
+        expect(portraitFigure.nextElementSibling.tagName).toBe('P');
 
         for (const variant of [
             'about.jpg',

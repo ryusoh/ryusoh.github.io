@@ -154,7 +154,7 @@ Semantic color tokens are defined in `:root` in both `css/style.css` and `css/ma
     - Floating social dock (`.social-icons-container`): `rgba(50, 50, 50, 0.4)` (`#323232` base) with `backdrop-filter: blur(10px)` and `rgba(0, 0, 0, 0.5)` hover fill.
     - Photo credit badge (`.photo-credit`): `rgba(30, 30, 30, 0.75)` (`#1e1e1e` base) with `backdrop-filter: blur(10px)`, hover `rgba(45, 45, 45, 0.9)`.
     - Blockquote surface (`article blockquote`): `rgba(var(--text-color-rgb), 0.1)` (`#181818` composite over `#000000`).
-    - Colophon hairlines (`.about-series-list li`, `.about-disambiguation`): `rgba(255, 255, 255, 0.08)`–`0.1`.
+    - Colophon hairlines (`.about-series-list li`, `.about-channel-list li`): `rgba(255, 255, 255, 0.08)`.
 
 ## Typography
 
