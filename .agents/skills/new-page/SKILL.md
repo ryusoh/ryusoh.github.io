@@ -34,6 +34,8 @@ This automatically:
 - Synchronizes navigation docks and `@graph` JSON-LD across `index.html`, `about/index.html`, and all `p*/index.html`.
 - Regenerates `sitemap.xml` (including `<image:image>` entries), `llms.txt`, `llms-full.txt`, `js/preloader.js`, and CJK WOFF2 font subsets.
 
+Then manually add a short editorial entry for `/p<N>/` in the **Series** list (`.about-series-list`) of `about/index.html` (`scripts/validate-pages.mjs` enforces that every active gallery is listed there).
+
 ### 3. Synchronize Existing Pages (When Editing Template or Metadata)
 
 If you modify `scripts/templates/portfolio-shell.html`, `scripts/seo.mjs`, `about/index.html`, or frontmatter/`commentary.json` on existing galleries:

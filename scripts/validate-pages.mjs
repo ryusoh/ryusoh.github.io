@@ -293,6 +293,20 @@ export async function validateAllPages() {
             );
             isFirstAboutImg = false;
         }
+        const seriesSectionMatch = aboutHtml.match(
+            /<section[^>]*aria-labelledby="series-heading"[^>]*>([\s\S]*?)<\/section>/
+        );
+        if (!seriesSectionMatch) {
+            console.error('[about] Missing Series section (#series-heading).');
+            errorCount++;
+        } else {
+            for (const page of pages) {
+                if (!seriesSectionMatch[1].includes(`href="/${page}/"`)) {
+                    console.error(`[about] Series section is missing link to /${page}/.`);
+                    errorCount++;
+                }
+            }
+        }
     }
 
     for (const page of pages) {
