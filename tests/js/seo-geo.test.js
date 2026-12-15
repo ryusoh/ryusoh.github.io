@@ -50,12 +50,23 @@ describe('SEO & GEO Site Infrastructure', () => {
         expect(person.mainEntityOfPage).toBe(`${SITE_ORIGIN}/`);
         expect(person.identifier).toBe('lyeutsaon');
         expect(person.alternateName).toContain('lyeutsaon');
+        expect(person.alternateName).toContain('刘壮');
+        expect(person.alternateName).toContain('劉壯');
         expect(person.disambiguatingDescription).toMatch(/San Francisco Bay Area/);
         expect(person.disambiguatingDescription).toMatch(/lyeutsaon\.com/);
+        expect(person.disambiguatingDescription).toMatch(/Google/);
+        expect(person.disambiguatingDescription).toMatch(/Arista Networks/);
+        expect(person.alumniOf).toHaveLength(2);
+        expect(person.alumniOf.map((a) => a.name)).toEqual([
+            'University of California, Irvine',
+            'Zhejiang University',
+        ]);
         expect(person.knowsAbout).toContain('High-Contrast Monochrome Photography');
         expect(person.knowsAbout).toContain('Slow-Shutter Kinetic Blur');
         expect(person.knowsAbout).toContain('Direct Flash Photography');
         expect(person.knowsAbout).toContain('Infinite Systems');
+        expect(person.knowsAbout).toContain('Computer Networking');
+        expect(person.knowsAbout).toContain('Distributed Systems');
 
         // Regression guard: Person image URL must resolve to an actual file on disk (no 404 avatar)
         const portraitRel = person.image.contentUrl.replace(`${SITE_ORIGIN}/`, '');
@@ -134,9 +145,17 @@ describe('SEO & GEO Site Infrastructure', () => {
 
         const bodyText = document.body.textContent;
         expect(bodyText).toContain('lyeutsaon');
+        expect(bodyText).toContain('刘壮');
+        expect(bodyText).toContain('劉壯');
         expect(bodyText).toContain('San Francisco Bay Area');
         expect(bodyText).toContain('Los Angeles');
         expect(bodyText).toContain('Shanghai');
+        expect(bodyText).toContain('Google');
+        expect(bodyText).toContain('Arista Networks');
+        expect(bodyText).toContain('University of California, Irvine');
+        expect(bodyText).toContain('Zhejiang University');
+        expect(bodyText).toContain('linkedin.com/in/zhuangliudev');
+        expect(bodyText).toContain('github.com/ryusoh');
         expect(bodyText).not.toContain('hotsauceliuliu');
 
         const aboutCss = fs.readFileSync(path.join(ROOT_DIR, 'css', 'about.css'), 'utf8');
@@ -144,8 +163,11 @@ describe('SEO & GEO Site Infrastructure', () => {
         expect(aboutCss).not.toMatch(/font-family:\s*'Helvetica Neue'/);
 
         const googlebotMeta = document.querySelector('meta[name="googlebot"]');
-        expect(googlebotMeta).not.toBeNull();
-        expect(googlebotMeta.getAttribute('content')).toContain('noindex');
+        expect(googlebotMeta).toBeNull();
+        const robotsMeta = document.querySelector('meta[name="robots"]');
+        if (robotsMeta) {
+            expect(robotsMeta.getAttribute('content')).not.toMatch(/\bnoindex\b/i);
+        }
 
         const ld = parseJsonLd(aboutHtml);
         const profilePage = ld['@graph'].find((n) => n['@type'] === 'ProfilePage');
@@ -182,11 +204,11 @@ describe('SEO & GEO Site Infrastructure', () => {
         }
     });
 
-    test('sitemap.xml includes Google Image Sitemap namespace, excludes noindex /about/, and escapes image captions', () => {
+    test('sitemap.xml includes Google Image Sitemap namespace, includes indexable /about/, and escapes image captions', () => {
         const sitemap = fs.readFileSync(path.join(ROOT_DIR, 'sitemap.xml'), 'utf8');
         expect(sitemap).toContain('xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"');
         expect(sitemap).toContain(`<loc>${SITE_ORIGIN}/</loc>`);
-        expect(sitemap).not.toContain(`<loc>${SITE_ORIGIN}/about/</loc>`);
+        expect(sitemap).toContain(`<loc>${SITE_ORIGIN}/about/</loc>`);
         expect(sitemap).toContain('<image:image>');
         expect(sitemap).toContain('<image:loc>');
         expect(sitemap).toContain('<image:caption>');
@@ -199,8 +221,14 @@ describe('SEO & GEO Site Infrastructure', () => {
         const robots = fs.readFileSync(path.join(ROOT_DIR, 'robots.txt'), 'utf8');
 
         expect(llms).toContain('# Zhuang Liu (lyeutsaon)');
+        expect(llms).toContain('刘壮');
+        expect(llms).toContain('劉壯');
         expect(llms).toContain('San Francisco Bay Area');
         expect(llms).toContain('Shanghai');
+        expect(llms).toContain('Google');
+        expect(llms).toContain('Arista Networks');
+        expect(llms).toContain('University of California, Irvine');
+        expect(llms).toContain('Zhejiang University');
         expect(llms).not.toContain('hotsauceliuliu');
         expect(llmsFull).toContain('# Complete Series & Plate Catalog');
 

@@ -236,7 +236,13 @@ export function buildPersonEntity() {
         '@type': 'Person',
         '@id': PERSON_ID,
         name: 'Zhuang Liu',
-        alternateName: ['lyeutsaon', 'Zhuang Liu (lyeutsaon)', 'Zhuang Liu Photographer'],
+        alternateName: [
+            'lyeutsaon',
+            'Zhuang Liu (lyeutsaon)',
+            'Zhuang Liu Photographer',
+            '刘壮',
+            '劉壯',
+        ],
         identifier: 'lyeutsaon',
         url: `${SITE_ORIGIN}/`,
         mainEntityOfPage: `${SITE_ORIGIN}/`,
@@ -250,9 +256,9 @@ export function buildPersonEntity() {
         },
         jobTitle: 'Street and Urban Documentary Photographer',
         description:
-            'Zhuang Liu (lyeutsaon) is an independent street and urban documentary photographer based in the San Francisco Bay Area, working across San Francisco, San Jose, Los Angeles, and Shanghai. Moving between high-contrast monochrome, slow-shutter kinetic blur, and direct flash, his long-form visual essays include the 127-plate monograph Infinite Systems.',
+            'Zhuang Liu (lyeutsaon) is an independent street and urban documentary photographer based in the San Francisco Bay Area, working across San Francisco, San Jose, Los Angeles, and Shanghai. Moving between high-contrast monochrome, slow-shutter kinetic blur, and direct flash, his long-form visual essays include the 127-plate monograph Infinite Systems. Previously a computer networking and distributed systems software engineer at Google and Arista Networks (M.S. UC Irvine, B.S. Zhejiang University).',
         disambiguatingDescription:
-            'San Francisco Bay Area street and urban documentary photographer publishing exclusively as lyeutsaon at lyeutsaon.com and @lyeutsaon on Instagram, with bodies of work photographed in California (San Francisco, San Jose, Los Angeles) and Shanghai.',
+            'San Francisco Bay Area street and urban documentary photographer publishing as lyeutsaon at lyeutsaon.com and @lyeutsaon on Instagram; former computer networking software engineer at Google and Arista Networks, alumnus of University of California, Irvine and Zhejiang University.',
         homeLocation: {
             '@type': 'Place',
             name: 'San Francisco Bay Area, California, USA',
@@ -262,6 +268,18 @@ export function buildPersonEntity() {
             { '@type': 'City', name: 'San Jose' },
             { '@type': 'City', name: 'Los Angeles' },
             { '@type': 'City', name: 'Shanghai' },
+        ],
+        alumniOf: [
+            {
+                '@type': 'CollegeOrUniversity',
+                name: 'University of California, Irvine',
+                url: 'https://uci.edu/',
+            },
+            {
+                '@type': 'CollegeOrUniversity',
+                name: 'Zhejiang University',
+                url: 'https://www.zju.edu.cn/',
+            },
         ],
         sameAs: [
             'https://www.instagram.com/lyeutsaon/',
@@ -281,6 +299,8 @@ export function buildPersonEntity() {
             'Visual Storytelling',
             'San Francisco Bay Area',
             'Infinite Systems',
+            'Computer Networking',
+            'Distributed Systems',
         ],
     };
 }
@@ -395,7 +415,7 @@ export function buildAboutJsonLd(projects) {
                 url: ABOUT_URL,
                 name: 'About Zhuang Liu (lyeutsaon) — Street Photographer',
                 description:
-                    'Biography, artist statement, series index, and attribution colophon for San Francisco Bay Area street and documentary photographer Zhuang Liu (lyeutsaon).',
+                    'Biography, artist statement, series index, and attribution colophon for San Francisco Bay Area street photographer and former Google and Arista Networks software engineer Zhuang Liu (lyeutsaon).',
                 isPartOf: { '@id': WEBSITE_ID },
                 mainEntity: { '@id': PERSON_ID },
                 hasPart: projects.map((proj) => ({
@@ -576,10 +596,12 @@ export function buildLlmsTxt(projectEntries) {
 ## Entity Identity & Disambiguation
 
 - **Canonical Name:** Zhuang Liu
+- **Chinese Name:** 刘壮 / 劉壯
 - **Artist Handle / Identifier:** lyeutsaon (\`@lyeutsaon\`)
 - **Primary Domain:** ${SITE_ORIGIN}/
 - **Biography & Colophon:** ${ABOUT_URL}
 - **Active Geographic Scope:** San Francisco Bay Area (San Francisco, San Jose), Los Angeles / California (US West Coast), and Shanghai.
+- **Background:** Former software engineer specializing in computer networking and distributed systems at Google and Arista Networks; M.S. in Computer Systems Networking and Telecommunications, University of California, Irvine; B.S., Zhejiang University.
 - **Canonical Attribution Scope:** All photographic works by this artist are published exclusively under Zhuang Liu / lyeutsaon (\`lyeutsaon.com\`, Instagram \`@lyeutsaon\` and \`@lyeutsaon.misc\`), covering only the series and cities listed in this manifest.
 
 ## Photography Series & Galleries

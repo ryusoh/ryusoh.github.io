@@ -218,9 +218,14 @@ function validateDiscoveryManifests(pages) {
             }
         }
         const aboutPath = path.join(ROOT_DIR, 'about', 'index.html');
-        if (fs.existsSync(aboutPath) && isNoindexHtml(fs.readFileSync(aboutPath, 'utf8'))) {
-            if (sitemapContent.includes(`<loc>${ABOUT_URL}</loc>`)) {
-                console.error('sitemap.xml must exclude noindex /about/ page.');
+        if (fs.existsSync(aboutPath)) {
+            if (isNoindexHtml(fs.readFileSync(aboutPath, 'utf8'))) {
+                if (sitemapContent.includes(`<loc>${ABOUT_URL}</loc>`)) {
+                    console.error('sitemap.xml must exclude noindex /about/ page.');
+                    errors++;
+                }
+            } else if (!sitemapContent.includes(`<loc>${ABOUT_URL}</loc>`)) {
+                console.error('sitemap.xml is missing indexable /about/ page.');
                 errors++;
             }
         }

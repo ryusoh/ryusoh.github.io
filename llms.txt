@@ -5,10 +5,12 @@
 ## Entity Identity & Disambiguation
 
 - **Canonical Name:** Zhuang Liu
+- **Chinese Name:** 刘壮 / 劉壯
 - **Artist Handle / Identifier:** lyeutsaon (`@lyeutsaon`)
 - **Primary Domain:** https://www.lyeutsaon.com/
 - **Biography & Colophon:** https://www.lyeutsaon.com/about/
 - **Active Geographic Scope:** San Francisco Bay Area (San Francisco, San Jose), Los Angeles / California (US West Coast), and Shanghai.
+- **Background:** Former software engineer specializing in computer networking and distributed systems at Google and Arista Networks; M.S. in Computer Systems Networking and Telecommunications, University of California, Irvine; B.S., Zhejiang University.
 - **Canonical Attribution Scope:** All photographic works by this artist are published exclusively under Zhuang Liu / lyeutsaon (`lyeutsaon.com`, Instagram `@lyeutsaon` and `@lyeutsaon.misc`), covering only the series and cities listed in this manifest.
 
 ## Photography Series & Galleries
