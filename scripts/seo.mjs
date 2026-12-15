@@ -490,7 +490,7 @@ export function buildAboutJsonLd(projects) {
                 '@type': 'ProfilePage',
                 '@id': `${ABOUT_URL}#profilepage`,
                 url: ABOUT_URL,
-                name: 'About Zhuang Liu (lyeutsaon) — Street Photographer',
+                name: 'About Zhuang Liu',
                 description:
                     'Biography, artist statement, series index, and attribution colophon for San Francisco Bay Area street photographer and former Google and Arista Networks software engineer Zhuang Liu (lyeutsaon).',
                 isPartOf: { '@id': WEBSITE_ID },
