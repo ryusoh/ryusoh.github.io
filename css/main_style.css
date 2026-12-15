@@ -747,14 +747,17 @@ footer .mobile-banner.is-visible {
         background: rgba(0, 0, 0, 0.5) !important;
         -webkit-backdrop-filter: blur(10px) !important;
         backdrop-filter: blur(10px) !important;
-        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5) !important;
+        box-shadow: none !important;
+        box-sizing: border-box !important;
         padding: 0 !important;
-        padding-bottom: 24px !important;
-        bottom: auto !important;
+        padding-bottom: max(24px, env(safe-area-inset-bottom, 24px)) !important;
+        bottom: 0 !important;
+        height: 100vh !important;
+        height: 100dvh !important;
         pointer-events: auto !important;
         overflow: hidden !important;
-        /* Cap the expanded sheet at the viewport; the nav links scroll inside
-           their own region (see below) so the title bar never moves. */
+        /* Fill the full viewport; the nav links scroll inside their own region
+           (see below) so the title bar never moves. */
         max-height: 100vh !important;
         max-height: 100dvh !important;
     }
@@ -763,9 +766,8 @@ footer .mobile-banner.is-visible {
         display: flex !important;
         flex-direction: column !important;
         box-sizing: border-box !important;
-        /* 24px accounts for the expanded sheet's padding-bottom. */
-        max-height: calc(100vh - 24px) !important;
-        max-height: calc(100dvh - 24px) !important;
+        height: 100% !important;
+        max-height: 100% !important;
     }
 
     #cont.is-expanded nav {

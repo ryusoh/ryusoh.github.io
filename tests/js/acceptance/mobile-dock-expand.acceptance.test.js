@@ -21,16 +21,19 @@ describe('TDD: Mobile Dock Expand & Double-Click Navigation', () => {
         expect(headerCss).toMatch(/#cont\.is-expanded\s+#nav\s*\{[^}]*display:\s*table/);
     });
 
-    test('expanded mobile dock caps at viewport and scrolls only the nav region, keeping the title fixed', () => {
-        // With 6+ portfolio links the expanded dropdown can exceed the viewport
-        // height; both stylesheets must cap the sheet and make only the <nav>
-        // region scrollable so the "Zhuang Liu" title bar never moves.
+    test('expanded mobile dock occupies the full viewport and scrolls only the nav region, keeping the title fixed', () => {
+        // On mobile, the expanded dock occupies the full viewport (bottom: 0,
+        // height: 100dvh) and makes only the <nav> region scrollable so the
+        // "Zhuang Liu" title bar never moves.
         for (const cssFile of ['css/header.css', 'css/main_style.css']) {
             const css = fs.readFileSync(path.join(ROOT_DIR, cssFile), 'utf8');
             const expandedRule = css.match(/#cont\.is-expanded\s*\{[^}]*\}/)?.[0] || '';
             const navRule = css.match(/#cont\.is-expanded\s+nav\s*\{[^}]*\}/)?.[0] || '';
 
+            expect(expandedRule).toMatch(/bottom:\s*0/);
+            expect(expandedRule).toMatch(/height:\s*100dvh/);
             expect(expandedRule).toMatch(/max-height:\s*100dvh/);
+            expect(expandedRule).toMatch(/box-shadow:\s*none/);
             expect(navRule).toMatch(/overflow-y:\s*auto/);
             expect(navRule).toMatch(/min-height:\s*0/);
             expect(navRule).toMatch(/overscroll-behavior:\s*contain/);
@@ -152,6 +155,17 @@ describe('TDD: Mobile Dock Expand & Double-Click Navigation', () => {
         // 4. Outside click collapses when expanded
         cont.classList.add('is-expanded');
         document.body.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+        expect(cont.classList.contains('is-expanded')).toBe(false);
+
+        // 5. Tapping non-interactive empty space inside the full-viewport dock collapses it,
+        // while tapping a nav link keeps it expanded for navigation
+        cont.classList.add('is-expanded');
+        const navLink = document.querySelector('#nav a');
+        navLink.addEventListener('click', (e) => e.preventDefault());
+        navLink.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+        expect(cont.classList.contains('is-expanded')).toBe(true);
+
+        cont.dispatchEvent(new MouseEvent('click', { bubbles: true }));
         expect(cont.classList.contains('is-expanded')).toBe(false);
     });
 

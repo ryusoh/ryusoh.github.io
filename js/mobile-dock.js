@@ -413,12 +413,23 @@
 
         setupSwipeToClose(cont, updateSafeAreaBlur);
 
-        // Close dropdown when tapping outside
+        // Close dropdown when tapping outside or on non-interactive sheet space
         document.addEventListener('click', function (event) {
-            if (
-                cont.classList.contains('is-expanded') &&
-                !cont.contains(/** @type {Node} */ (event.target))
-            ) {
+            if (!cont.classList.contains('is-expanded')) {
+                return;
+            }
+            const target = event.target;
+            const isNode = Boolean(
+                target &&
+                typeof (/** @type {{ nodeType?: unknown }} */ (target).nodeType) === 'number'
+            );
+            const clickedInside = isNode && cont.contains(/** @type {Node} */ (target));
+            const clickedInteractive =
+                clickedInside &&
+                target instanceof Element &&
+                Boolean(target.closest('a, button, [role="button"]'));
+
+            if (!clickedInside || (isMobile() && !clickedInteractive)) {
                 cont.classList.remove('is-expanded');
                 updateSafeAreaBlur();
             }
