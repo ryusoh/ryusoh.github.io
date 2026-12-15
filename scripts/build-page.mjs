@@ -254,13 +254,34 @@ export function buildPictureElement(pageId, filename, altText, meta, isFirst, cr
 }
 
 /**
+ * Resolves a Python executable that has fontTools installed (checking python3 first,
+ * then falling back to the interpreter in pyftsubset's shebang on Homebrew setups).
+ */
+export function resolveFontToolsPython() {
+    try {
+        execFileSync('python3', ['-c', 'import fontTools'], { stdio: 'ignore' });
+        return 'python3';
+    } catch {
+        for (const candidate of ['/opt/homebrew/bin/pyftsubset', '/usr/local/bin/pyftsubset']) {
+            if (fs.existsSync(candidate)) {
+                const firstLine = fs.readFileSync(candidate, 'utf8').split('\n')[0] || '';
+                if (firstLine.startsWith('#!')) {
+                    return firstLine.slice(2).trim();
+                }
+            }
+        }
+        return 'python3';
+    }
+}
+
+/**
  * Automatically extracts CJK characters and updates the WOFF2 font subset.
  */
 export function updateFontSubsets() {
     const scriptPath = path.join(ROOT_DIR, 'tools', 'subset_fonts.py');
     if (!fs.existsSync(scriptPath)) return false;
     try {
-        execFileSync('python3', [scriptPath], { stdio: 'inherit' });
+        execFileSync(resolveFontToolsPython(), [scriptPath], { stdio: 'inherit' });
         return true;
     } catch {
         return false;

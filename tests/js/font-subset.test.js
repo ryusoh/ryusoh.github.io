@@ -13,6 +13,23 @@ const SUBSET_FONT_PATH = path.join(
     'glowsans-sc-extended-bold.subset.woff2'
 );
 
+function resolveFontToolsPython() {
+    try {
+        execFileSync('python3', ['-c', 'import fontTools'], { stdio: 'ignore' });
+        return 'python3';
+    } catch {
+        for (const candidate of ['/opt/homebrew/bin/pyftsubset', '/usr/local/bin/pyftsubset']) {
+            if (fs.existsSync(candidate)) {
+                const firstLine = fs.readFileSync(candidate, 'utf8').split('\n')[0] || '';
+                if (firstLine.startsWith('#!')) {
+                    return firstLine.slice(2).trim();
+                }
+            }
+        }
+        return null;
+    }
+}
+
 describe('Font Subsetting Pipeline', () => {
     test('tools/subset_fonts.py exists and is executable', () => {
         expect(fs.existsSync(SUBSET_SCRIPT)).toBe(true);
@@ -72,17 +89,22 @@ if missing:
     sys.exit(1)
 print("ALL_PRESENT")
 `;
+        const pythonBin = resolveFontToolsPython();
+        if (!pythonBin) {
+            // Gracefully skip in environments without fontTools
+            return;
+        }
         try {
-            const output = execFileSync('python3', ['-c', pythonCheck], {
+            const output = execFileSync(pythonBin, ['-c', pythonCheck], {
                 cwd: ROOT_DIR,
                 encoding: 'utf8',
             });
             expect(output).toContain('ALL_PRESENT');
         } catch (err) {
-            // If python3 / fontTools isn't in sub-environment, gracefully skip
             if (err.stdout && err.stdout.includes('MISSING:')) {
                 throw new Error(`Subset font missing characters: ${err.stdout}`);
             }
+            throw err;
         }
     });
 });

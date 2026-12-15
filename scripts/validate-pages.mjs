@@ -283,6 +283,20 @@ export async function validateAllPages() {
             'WebSite',
             'ExhibitionEvent',
         ]);
+        const aboutImgMatches = [
+            ...aboutHtml.matchAll(/<img\s+([^>]*?)src="([^"]+?)"([^>]*?)\/?>/g),
+        ].filter((m) => !m[0].includes('mobile-banner'));
+        let isFirstAboutImg = true;
+        for (const match of aboutImgMatches) {
+            errorCount += await validateGalleryImgTag(
+                'about',
+                match[0],
+                match[2],
+                isFirstAboutImg,
+                {}
+            );
+            isFirstAboutImg = false;
+        }
     }
 
     for (const page of pages) {

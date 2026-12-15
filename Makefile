@@ -290,7 +290,13 @@ gaze-models:
 
 # Character extraction and WOFF2 font subsetting
 fonts:
-	@python3 tools/subset_fonts.py
+	@PY="python3"; \
+	if ! $$PY -c "import fontTools" 2>/dev/null; then \
+		if command -v pyftsubset >/dev/null 2>&1; then \
+			PY=$$(sed -n '1s/^#!//p' "$$(command -v pyftsubset)"); \
+		fi; \
+	fi; \
+	"$$PY" tools/subset_fonts.py
 
 # Photobook eBook pipeline (docs/photobook.md)
 book-inventory:

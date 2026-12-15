@@ -174,6 +174,9 @@ describe('SEO & GEO Site Infrastructure', () => {
         expect(aboutCss).toContain('font-weight: 700');
         expect(aboutCss).not.toMatch(/font-weight:\s*(?:400|500)\b/);
         expect(aboutCss).toMatch(/\.about-colophon em\s*\{[^}]*font-style:\s*normal/);
+        expect(aboutCss).toMatch(/\.about-colophon\s+\.about-series-list/);
+        expect(aboutCss).toMatch(/\.about-colophon\s+\.about-channel-list/);
+        expect(aboutCss).toMatch(/\.about-colophon\s+\.about-disambiguation/);
 
         const googlebotMeta = document.querySelector('meta[name="googlebot"]');
         expect(googlebotMeta).toBeNull();
