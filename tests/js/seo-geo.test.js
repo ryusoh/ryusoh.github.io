@@ -183,6 +183,37 @@ describe('SEO & GEO Site Infrastructure', () => {
         }
 
         expect(aboutHtml).not.toMatch(/documentary/i);
+
+        const portrait = document.querySelector('.about-portrait img');
+        expect(portrait).not.toBeNull();
+        expect(portrait.getAttribute('src')).toBe('/assets/img/about/about.jpg');
+        expect(portrait.getAttribute('width')).toBe('1280');
+        expect(portrait.getAttribute('height')).toBe('1700');
+        expect((portrait.getAttribute('alt') || '').trim().length).toBeGreaterThan(0);
+        expect(portrait.getAttribute('data-thumbhash')).toBeTruthy();
+
+        const orderNodes = [
+            ...document.querySelectorAll('#bio-heading, .about-portrait, #series-heading'),
+        ];
+        expect(orderNodes).toHaveLength(3);
+        expect(orderNodes[0].id).toBe('bio-heading');
+        expect(orderNodes[1].classList.contains('about-portrait')).toBe(true);
+        expect(orderNodes[2].id).toBe('series-heading');
+
+        for (const variant of [
+            'about.jpg',
+            'about.avif',
+            'about.webp',
+            'about-1200.avif',
+            'about-1200.webp',
+            'about-768.avif',
+            'about-768.webp',
+        ]) {
+            expect(fs.existsSync(path.join(ROOT_DIR, 'assets', 'img', 'about', variant))).toBe(
+                true
+            );
+        }
+
         const ld = parseJsonLd(aboutHtml);
         const profilePage = ld['@graph'].find((n) => n['@type'] === 'ProfilePage');
         expect(profilePage).toBeDefined();

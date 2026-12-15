@@ -17,6 +17,17 @@
     margin: 0 0 36px;
 }
 
+.about-portrait {
+    margin: 0 0 36px;
+    padding: 0;
+    line-height: 0;
+}
+
+.about-portrait img {
+    width: 100%;
+    height: auto;
+}
+
 .about-colophon h2 {
     margin: 0 0 14px;
     font-family: var(--about-font);
