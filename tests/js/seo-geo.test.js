@@ -84,7 +84,7 @@ describe('SEO & GEO Site Infrastructure', () => {
         expect(collection.hasPart.length).toBeGreaterThanOrEqual(1);
     });
 
-    test('no public page exposes a clickable link jump to /about/ (SEO-only page)', () => {
+    test('only index.html brand title links to /about/; project pages do not link to /about/', () => {
         const excludedDirs = new Set([
             'node_modules',
             'reports',
@@ -127,7 +127,16 @@ describe('SEO & GEO Site Infrastructure', () => {
                 .map((el) => el.getAttribute('href'))
                 .filter((href) => /(?:^|\/|\.)about(?:\/|\.html|$|[?#])/i.test(href || ''));
 
-            expect({ file: relPath, aboutTargets }).toEqual({ file: relPath, aboutTargets: [] });
+            if (relPath === 'index.html') {
+                expect(aboutTargets).toEqual(['/about/']);
+                const brandLink = document.querySelector('#main h1 a');
+                expect(brandLink?.getAttribute('href')).toBe('/about/');
+            } else {
+                expect({ file: relPath, aboutTargets }).toEqual({
+                    file: relPath,
+                    aboutTargets: [],
+                });
+            }
         }
 
         const indexHtml = fs.readFileSync(path.join(ROOT_DIR, 'index.html'), 'utf8');

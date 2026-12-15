@@ -302,6 +302,22 @@ canvas {
     white-space: nowrap;
     opacity: 0.5;
     color: #fff;
+    transition: opacity 0.3s var(--brand-ease, cubic-bezier(0.65, 0.05, 0, 1));
+}
+
+#main h1 a {
+    color: #fff;
+    text-decoration: none;
+    display: inline-block;
+    cursor: pointer;
+}
+
+#main h1:hover,
+#main h1 a:hover,
+#main h1 a:focus {
+    opacity: 1;
+    color: #fff;
+    outline: none;
 }
 
 #main h1 img,

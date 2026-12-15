@@ -531,4 +531,183 @@ describe('TDD: Mobile Dock Expand & Double-Click Navigation', () => {
 
         window.matchMedia = originalMatchMedia;
     });
+
+    test('on mobile home page: tap #1 expands dock, tap #2 navigates to /about/', () => {
+        document.body.setAttribute('data-page-type', 'home');
+        document.body.innerHTML = `
+            <div id="cont">
+                <main id="main">
+                    <h1>
+                        <a href="/about/" data-page-transition data-destination="about">
+                            <span>Zhuang Liu</span>
+                        </a>
+                    </h1>
+                    <nav><table id="nav"><tbody><tr><td><a href="./p1/">Project 1</a></td></tr></tbody></table></nav>
+                </main>
+            </div>
+        `;
+
+        window.matchMedia = jest.fn().mockImplementation((query) => ({
+            matches: query.includes('max-width: 449px'),
+            media: query,
+            onchange: null,
+            addListener: jest.fn(),
+            removeListener: jest.fn(),
+            addEventListener: jest.fn(),
+            removeEventListener: jest.fn(),
+            dispatchEvent: jest.fn(),
+        }));
+
+        const mobileDock = require('../../../js/mobile-dock.js');
+        mobileDock._resetCache && mobileDock._resetCache();
+        mobileDock.initMobileDock();
+
+        const cont = document.getElementById('cont');
+        const titleLink = document.querySelector('#cont h1 a');
+        let navigatedUrl = null;
+        window.addEventListener('mobile-dock:navigate', (e) => {
+            navigatedUrl = e.detail.url;
+        });
+
+        const firstClick = new MouseEvent('click', { bubbles: true, cancelable: true });
+        titleLink.dispatchEvent(firstClick);
+        expect(cont.classList.contains('is-expanded')).toBe(true);
+        expect(firstClick.defaultPrevented).toBe(true);
+        expect(navigatedUrl).toBeNull();
+
+        const secondClick = new MouseEvent('click', { bubbles: true, cancelable: true });
+        titleLink.dispatchEvent(secondClick);
+        expect(cont.classList.contains('is-expanded')).toBe(false);
+        expect(navigatedUrl).toBe('/about/');
+    });
+
+    test('on mobile: upward swipe closes expanded dock unless nav still has scroll room', () => {
+        document.body.innerHTML = `
+            <div id="cont" class="is-expanded">
+                <main id="main">
+                    <h1><a href="/about/"><span>Zhuang Liu</span></a></h1>
+                    <nav><table id="nav"><tbody><tr><td><a href="./p1/">Project 1</a></td></tr></tbody></table></nav>
+                </main>
+            </div>
+        `;
+
+        window.matchMedia = jest.fn().mockImplementation((query) => ({
+            matches: query.includes('max-width: 449px'),
+            media: query,
+            onchange: null,
+            addListener: jest.fn(),
+            removeListener: jest.fn(),
+            addEventListener: jest.fn(),
+            removeEventListener: jest.fn(),
+            dispatchEvent: jest.fn(),
+        }));
+
+        const mobileDock = require('../../../js/mobile-dock.js');
+        mobileDock._resetCache && mobileDock._resetCache();
+        mobileDock.initMobileDock();
+
+        const cont = document.getElementById('cont');
+        const titleLink = document.querySelector('#cont h1 a');
+        const nav = document.querySelector('#cont nav');
+
+        // 1. Touch inside scrollable nav that is NOT at bottom: upward swipe should keep dock open
+        Object.defineProperty(nav, 'scrollHeight', { value: 500, configurable: true });
+        Object.defineProperty(nav, 'clientHeight', { value: 300, configurable: true });
+        Object.defineProperty(nav, 'scrollTop', { value: 0, configurable: true });
+
+        nav.dispatchEvent(
+            new TouchEvent('touchstart', {
+                bubbles: true,
+                touches: [{ clientX: 100, clientY: 250 }],
+            })
+        );
+        nav.dispatchEvent(
+            new TouchEvent('touchend', {
+                bubbles: true,
+                changedTouches: [{ clientX: 100, clientY: 150 }],
+            })
+        );
+        expect(cont.classList.contains('is-expanded')).toBe(true);
+
+        // 2. Touch on title/header area: upward swipe glides out and closes dock
+        jest.useFakeTimers();
+        titleLink.dispatchEvent(
+            new TouchEvent('touchstart', {
+                bubbles: true,
+                touches: [{ clientX: 100, clientY: 200 }],
+            })
+        );
+        titleLink.dispatchEvent(
+            new TouchEvent('touchend', {
+                bubbles: true,
+                changedTouches: [{ clientX: 100, clientY: 120 }],
+            })
+        );
+        jest.advanceTimersByTime(280);
+        expect(cont.classList.contains('is-expanded')).toBe(false);
+        expect(cont.style.transform).toBe('');
+        jest.useRealTimers();
+    });
+
+    test('on mobile: upward drag applies damped pull and springs back if released before threshold', () => {
+        jest.useFakeTimers();
+        document.body.innerHTML = `
+            <div id="cont" class="is-expanded">
+                <main id="main">
+                    <h1><a href="/about/"><span>Zhuang Liu</span></a></h1>
+                    <nav><table id="nav"><tbody><tr><td><a href="./p1/">Project 1</a></td></tr></tbody></table></nav>
+                </main>
+            </div>
+        `;
+
+        window.matchMedia = jest.fn().mockImplementation((query) => ({
+            matches: query.includes('max-width: 449px'),
+            media: query,
+            onchange: null,
+            addListener: jest.fn(),
+            removeListener: jest.fn(),
+            addEventListener: jest.fn(),
+            removeEventListener: jest.fn(),
+            dispatchEvent: jest.fn(),
+        }));
+
+        const mobileDock = require('../../../js/mobile-dock.js');
+        mobileDock._resetCache && mobileDock._resetCache();
+        mobileDock.initMobileDock();
+
+        const cont = document.getElementById('cont');
+        const titleLink = document.querySelector('#cont h1 a');
+
+        titleLink.dispatchEvent(
+            new TouchEvent('touchstart', {
+                bubbles: true,
+                touches: [{ clientX: 100, clientY: 200 }],
+            })
+        );
+        // Drag up 16px (below 40px close threshold and low velocity after advancing time)
+        jest.advanceTimersByTime(200);
+        titleLink.dispatchEvent(
+            new TouchEvent('touchmove', {
+                bubbles: true,
+                touches: [{ clientX: 100, clientY: 184 }],
+            })
+        );
+        jest.advanceTimersByTime(16);
+        expect(cont.style.transform).toMatch(/^translate3d\(0,\s*-\d+(\.\d+)?px,\s*0\)$/);
+
+        titleLink.dispatchEvent(
+            new TouchEvent('touchend', {
+                bubbles: true,
+                changedTouches: [{ clientX: 100, clientY: 184 }],
+            })
+        );
+        // Springs back and stays expanded
+        expect(cont.classList.contains('is-expanded')).toBe(true);
+        expect(cont.style.transform).toBe('translate3d(0, 0, 0)');
+        expect(cont.style.transition).toContain('cubic-bezier');
+
+        jest.advanceTimersByTime(460);
+        expect(cont.style.transform).toBe('');
+        jest.useRealTimers();
+    });
 });

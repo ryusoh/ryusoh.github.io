@@ -267,10 +267,6 @@ export async function validateAllPages() {
             'WebSite',
             'CollectionPage',
         ]);
-        if (/<(?:a|area)\b[^>]*\bhref=["'][^"']*about/i.test(indexHtml)) {
-            console.error('[index.html] Public markup must not link to SEO-only /about/ page.');
-            errorCount++;
-        }
     }
 
     const aboutHtmlPath = path.join(ROOT_DIR, 'about', 'index.html');
