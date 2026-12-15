@@ -161,6 +161,9 @@ describe('SEO & GEO Site Infrastructure', () => {
         const aboutCss = fs.readFileSync(path.join(ROOT_DIR, 'css', 'about.css'), 'utf8');
         expect(aboutCss).toContain("'Syne'");
         expect(aboutCss).not.toMatch(/font-family:\s*'Helvetica Neue'/);
+        expect(aboutCss).toContain('font-weight: 700');
+        expect(aboutCss).not.toMatch(/font-weight:\s*(?:400|500)\b/);
+        expect(aboutCss).toMatch(/\.about-colophon em\s*\{[^}]*font-style:\s*normal/);
 
         const googlebotMeta = document.querySelector('meta[name="googlebot"]');
         expect(googlebotMeta).toBeNull();

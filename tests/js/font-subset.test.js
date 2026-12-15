@@ -38,28 +38,34 @@ describe('Font Subsetting Pipeline', () => {
         expect(res.trim()).toBe('function');
     });
 
-    test('all CJK characters in p6/index.md are covered in the subset font', () => {
+    test('all CJK characters in p6/index.md and about/index.html are covered in the subset font', () => {
         const pythonCheck = `
 import sys
 from fontTools.ttLib import TTFont
 from pathlib import Path
 
 font_path = Path("${SUBSET_FONT_PATH}")
-md_path = Path("${ROOT_DIR}/assets/img/p6/index.md")
+target_paths = [
+    Path("${ROOT_DIR}/assets/img/p6/index.md"),
+    Path("${ROOT_DIR}/about/index.html"),
+]
 
-if not font_path.exists() or not md_path.exists():
+if not font_path.exists() or not any(p.exists() for p in target_paths):
     sys.exit(0)
 
 font = TTFont(str(font_path))
 cmap = font.getBestCmap()
-text = md_path.read_text(encoding="utf-8", errors="ignore")
 
 missing = []
-for ch in text:
-    code = ord(ch)
-    if (0x4E00 <= code <= 0x9FFF) or (0x3400 <= code <= 0x4DBF):
-        if code not in cmap:
-            missing.append(f"{ch} (U+{code:04X})")
+for target_path in target_paths:
+    if not target_path.exists():
+        continue
+    text = target_path.read_text(encoding="utf-8", errors="ignore")
+    for ch in text:
+        code = ord(ch)
+        if (0x4E00 <= code <= 0x9FFF) or (0x3400 <= code <= 0x4DBF):
+            if code not in cmap:
+                missing.append(f"{ch} (U+{code:04X})")
 
 if missing:
     print("MISSING:" + ",".join(sorted(set(missing))))

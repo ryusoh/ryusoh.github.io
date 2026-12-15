@@ -51,9 +51,9 @@ typography:
     body-colophon:
         fontFamily: 'Syne'
         fontSize: 16px
-        fontWeight: 400
+        fontWeight: 700
         lineHeight: 1.75
-        letterSpacing: 0.02em
+        letterSpacing: 0.05em
     section-label:
         fontFamily: 'Syne'
         fontSize: 13px
@@ -164,7 +164,7 @@ Semantic color tokens are defined in `:root` in both `css/style.css` and `css/ma
     - Gallery titles (`.intro-header .post-heading h1`): `35px` bold uppercase (`0.08em` tracking) on desktop, `clamp(24px, 7vw, 32px)` on `< 768px`.
     - Navigation dock (`#nav`): `1.6em` (`~19px`) muted uppercase category labels (`0.1em` tracking) alongside `2em` (`24px` desktop, `1.95em` mobile) uppercase series links (`0.08em` tracking, `line-height: 1.25`).
     - Gallery prose & blockquotes (`article p`, `article blockquote`): bold `Syne` (`1.4em` prose, `1.25rem` desktop / `1.05em` mobile blockquotes, `0.05em` tracking, `text-wrap: pretty`), right-aligned `0.75em` muted attributions.
-    - Colophon prose (`.about-colophon`): regular `400` weight `1rem` (`line-height: 1.75`, `0.02em` tracking), `1.1rem` `500` `.about-lead`, and `0.82rem` bold uppercase `0.18em`-tracked section headings.
+    - Colophon prose (`.about-colophon`): bold `700` weight `1rem` (`line-height: 1.75`, `0.05em` tracking), `1.1rem` `#ffffff` `.about-lead`, and `0.82rem` bold uppercase `0.18em`-tracked section headings.
 - **Icons:** Embedded Font Awesome 4.7.0 subset (`SiteIcons` base64 WOFF in `css/header.css` and `css/main_style.css`) for Instagram, email (`@`), LinkedIn, and GitHub glyphs with zero external font requests.
 
 ## Layout
