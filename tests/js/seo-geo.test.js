@@ -200,7 +200,7 @@ describe('SEO & GEO Site Infrastructure', () => {
         const introHeader = document.querySelector('.intro-header');
         expect(introHeader.getAttribute('data-block-nav')).toBe('ignore');
         const sections = Array.from(document.querySelectorAll('.about-colophon > section'));
-        expect(sections).toHaveLength(5);
+        expect(sections).toHaveLength(4);
         expect(sections.every((s) => s.getAttribute('data-block-nav') === 'block')).toBe(true);
 
         expect(aboutHtml).not.toMatch(/documentary/i);
