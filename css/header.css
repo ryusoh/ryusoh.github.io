@@ -527,7 +527,7 @@ body {
         width: 100% !important;
         max-width: 100% !important;
         box-sizing: border-box !important;
-        padding: 16px 20px !important;
+        padding: max(16px, env(safe-area-inset-top, 16px)) 20px 16px !important;
         overflow-x: hidden !important;
         pointer-events: auto !important;
     }
@@ -599,7 +599,7 @@ body {
     }
 
     .social-icons-desktop {
-        top: 16px !important;
+        top: max(16px, env(safe-area-inset-top, 16px)) !important;
         right: max(20px, env(safe-area-inset-right, 20px)) !important;
         height: 36px !important;
         display: flex !important;

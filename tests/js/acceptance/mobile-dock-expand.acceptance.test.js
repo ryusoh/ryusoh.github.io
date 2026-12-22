@@ -231,18 +231,25 @@ describe('TDD: Mobile Dock Expand & Double-Click Navigation', () => {
         expect(headerCss).toMatch(/#cont\.is-expanded\s*\{[^}]*padding(-top)?:\s*0/);
     });
 
-    test('TDD: mobile header dock uses constant 16px top offset to prevent scroll shift on mobile Safari', () => {
+    test('TDD: mobile title and social dock respect the top safe-area inset with a 16px minimum', () => {
         const headerCss = fs.readFileSync(path.join(ROOT_DIR, 'css/header.css'), 'utf8');
         const mainStyleCss = fs.readFileSync(path.join(ROOT_DIR, 'css/main_style.css'), 'utf8');
+        const headerMobileBlock =
+            headerCss.match(/@media screen and \(max-width: 449px\)[\s\S]*?\n\}/)?.[0] || '';
+        const mainMobileBlock =
+            mainStyleCss.match(/@media screen and \(max-width: 449px\)[\s\S]*?\n\}/)?.[0] || '';
 
-        // On mobile (< 450px), header inner padding and social dock top must use fixed 16px to prevent scroll shifting
-        expect(headerCss).toMatch(
-            /#cont\s+(\.cont-inner|#site-header)\s*\{[^}]*padding:\s*16px 20px/
+        [headerMobileBlock, mainMobileBlock].forEach((mobileBlock) => {
+            expect(mobileBlock).toMatch(
+                /\.social-icons-desktop\s*\{[^}]*top:\s*max\(16px,\s*env\(safe-area-inset-top,\s*16px\)\)\s*!important/
+            );
+        });
+        expect(headerMobileBlock).toMatch(
+            /#cont \.cont-inner,\s*#cont #site-header\s*\{[^}]*padding:\s*max\(16px,\s*env\(safe-area-inset-top,\s*16px\)\)\s+20px\s+16px\s*!important/
         );
-        expect(headerCss).toMatch(/\.social-icons-desktop\s*\{[^}]*top:\s*16px/);
-
-        expect(mainStyleCss).toMatch(/#main\s*\{[^}]*padding:\s*16px 20px/);
-        expect(mainStyleCss).toMatch(/\.social-icons-desktop\s*\{[^}]*top:\s*16px/);
+        expect(mainMobileBlock).toMatch(
+            /#main\s*\{[^}]*padding:\s*max\(16px,\s*env\(safe-area-inset-top,\s*16px\)\)\s+20px\s+16px\s*!important/
+        );
     });
 
     test('TDD: css/main_style.css collapses #nav on mobile by default and expands on #cont.is-expanded', () => {
