@@ -105,7 +105,8 @@ gate: check test
 
 # .claude/commands/ is generated from .agents/skills/ (the canonical source) by
 # tools/sync_commands.py. Fail if regeneration is not a no-op (content hash of
-# the tree before vs after), so the generated copy can never silently go stale.
+# the tree before vs after), then validate the harness tree (always-on byte
+# budget, skill contracts, script refs, and .agents/hooks.json schema).
 sync-check:
 	@before=$$(find .claude/commands .claude/rules .claude/settings.json -type f 2>/dev/null | LC_ALL=C sort | xargs shasum | shasum | cut -d' ' -f1); \
 	python3 tools/sync_commands.py >/dev/null; \
@@ -116,6 +117,7 @@ sync-check:
 		echo "sync-check FAIL: generated .claude/ files were stale and have been regenerated — commit the updated files (python3 tools/sync_commands.py)."; \
 		exit 1; \
 	fi
+	@python3 tools/validate_harness.py
 
 update-hooks:
 	@python3 -m pre_commit autoupdate --repo https://github.com/pre-commit/pre-commit-hooks || true

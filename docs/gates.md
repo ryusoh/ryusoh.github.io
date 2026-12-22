@@ -72,6 +72,24 @@ returns it to green. `tools/doc_structure.py move` provides a dry-run-by-default
 move command that rewrites repo-local references and relative links. Tests live
 in `tools/__tests__/test_doc_structure.py`.
 
+## Harness validation gate (`make sync-check`)
+
+`make sync-check` first checks that regenerating `.claude/commands/`,
+`.claude/rules/`, and `.claude/settings.json` via `tools/sync_commands.py` is a
+no-op (content hash before vs after), then runs `tools/validate_harness.py`
+(stdlib-only). The validator checks:
+
+- always-on prompt budget (`AGENTS.md` + `.agents/rules/*.md` ≤ 16,384 UTF-8
+  bytes; measured 12,491 bytes on 2026-12-22);
+- `.agents/skills/*/SKILL.md` frontmatter (`name` matches directory,
+  `description` > 10 chars, non-empty body, `{{args}}` instead of `$ARGUMENTS`);
+- `python`/`python3` script and dotted-module references in always-on files and
+  canonical skills (globs and `<placeholder>` tokens are skipped);
+- `.agents/hooks.json` command-hook schema when present.
+
+The target is wired into `make check`, `make gate`, `make precommit`, and
+`make precommit-fix`. Tests live in `tools/__tests__/test_validate_harness.py`.
+
 ## Stream-of-consciousness gate (`make thinking-check`)
 
 `make thinking-check` runs `scripts/check-thinking-comments.js`, a deterministic
