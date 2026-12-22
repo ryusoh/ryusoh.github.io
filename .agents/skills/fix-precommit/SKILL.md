@@ -38,6 +38,9 @@ with that file or test.
       implemented" error that floods output; use the History API instead.
     - Throwing getters on `window` are silently bypassed — inject errors via
       function-value mocks or setters.
+    - For Python-backed checks, probe the actual operation or codec rather than
+      only a top-level module import; optional decoders can be absent even when
+      the parent package imports successfully.
     - Add a new dated entry to `docs/testing-notes.md` for any unlisted trap.
 3. **Fix at the right altitude.**
     - Repair the test with the right jsdom pattern from step 2.

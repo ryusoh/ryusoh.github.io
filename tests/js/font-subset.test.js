@@ -14,20 +14,32 @@ const SUBSET_FONT_PATH = path.join(
 );
 
 function resolveFontToolsPython() {
-    try {
-        execFileSync('python3', ['-c', 'import fontTools'], { stdio: 'ignore' });
-        return 'python3';
-    } catch {
-        for (const candidate of ['/opt/homebrew/bin/pyftsubset', '/usr/local/bin/pyftsubset']) {
-            if (fs.existsSync(candidate)) {
-                const firstLine = fs.readFileSync(candidate, 'utf8').split('\n')[0] || '';
-                if (firstLine.startsWith('#!')) {
-                    return firstLine.slice(2).trim();
-                }
+    const candidates = ['python3'];
+    for (const candidate of ['/opt/homebrew/bin/pyftsubset', '/usr/local/bin/pyftsubset']) {
+        if (fs.existsSync(candidate)) {
+            const firstLine = fs.readFileSync(candidate, 'utf8').split('\n')[0] || '';
+            if (firstLine.startsWith('#!')) {
+                candidates.push(firstLine.slice(2).trim());
             }
         }
-        return null;
     }
+
+    for (const candidate of candidates) {
+        try {
+            execFileSync(
+                candidate,
+                [
+                    '-c',
+                    `from fontTools.ttLib import TTFont; TTFont(${JSON.stringify(SUBSET_FONT_PATH)})`,
+                ],
+                { stdio: 'ignore' }
+            );
+            return candidate;
+        } catch {
+            // Try the next interpreter.
+        }
+    }
+    return null;
 }
 
 describe('Font Subsetting Pipeline', () => {
@@ -91,7 +103,7 @@ print("ALL_PRESENT")
 `;
         const pythonBin = resolveFontToolsPython();
         if (!pythonBin) {
-            // Gracefully skip in environments without fontTools
+            // Gracefully skip when no available Python can decode WOFF2 fonts
             return;
         }
         try {
