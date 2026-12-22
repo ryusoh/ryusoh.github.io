@@ -100,8 +100,9 @@ The same script runs as the `thinking-check` pre-commit hook in
    and unclosed flow diagrams are left untouched.
 2. `python3 tools/check_md_latex.py` verifies GitHub Markdown LaTeX formatting:
    standalone `$$` fence lines separated by blank lines (no indented `$$`
-   inside lists, no stray/unclosed `$$`), and `^{\ast}` instead of `^*` inside
-   math spans so CommonMark italic parsing does not strip `*`.
+   inside lists, no stray/unclosed `$$`), `^{\ast}` instead of `^*` inside math
+   spans so CommonMark italic parsing does not strip `*`, and `\mathrm{...}`
+   instead of `\operatorname{...}` (disallowed by GitHub MathJax safe mode).
 3. `markdownlint-cli2` enforces `.markdownlint.json` (`MD060` is intentionally
    omitted because generated `assets/img/p*/sequence-report.md` files use
    compact pipe tables).
