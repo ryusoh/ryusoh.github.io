@@ -22,7 +22,7 @@
     "devDependencies": {
         "@babel/core": "^7.29.21",
         "@babel/plugin-transform-modules-commonjs": "^7.29.16",
-        "@babel/preset-env": "^7.29.17",
+        "@babel/preset-env": "^7.29.20",
         "@google/design.md": "^0.5.0",
         "@stryker-mutator/core": "^10.2.0",
         "@stryker-mutator/jest-runner": "^10.2.0",
