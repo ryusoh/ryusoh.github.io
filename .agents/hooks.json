@@ -3,7 +3,7 @@
         "PreInvocation": [
             {
                 "type": "command",
-                "command": "python3 scripts/sync_commands.py"
+                "command": "python3 tools/sync_commands.py"
             }
         ]
     }

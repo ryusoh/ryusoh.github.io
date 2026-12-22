@@ -101,9 +101,9 @@ It looks for:
 2. Abandoned test bodies — `it()`/`test()` calls whose callback contains only
    whitespace or comments.
 
-Python scripts (`tools/sync_commands.py`, `scripts/sync_commands.py`) are out of
-scope because the repo has no Python test suite and the script is stdlib-only
-Node.
+Python scripts (`tools/`, `scripts/sync_commands.py`) are out of scope because
+`scripts/check-thinking-comments.js` is stdlib-only Node (Python tests live
+under `tools/__tests__/`).
 
 The same script runs as the `thinking-check` pre-commit hook in
 `.pre-commit-config.yaml`.
