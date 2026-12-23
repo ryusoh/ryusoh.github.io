@@ -15,6 +15,9 @@ Tooling is npm-based (`package-lock.json` is authoritative; `make`/CI run via
 `./scripts/run-npx.sh`). Leave `pnpm-lock.yaml` untouched outside dependency
 bumps.
 
+- Before finishing substantive tasks, silently check for friction. Run
+  `/retro` automatically for user corrections, repeated failures, wasted
+  investigation or missing knowledge. Skip clean tasks silently.
 - **Shared checkout on `master`:** The user reviews diffs in VSCode and commits
   accepted work. If edits vanish from `git status`, run `git log --oneline -3`
   once (fresh user commit) and continue from `HEAD`.
