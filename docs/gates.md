@@ -4,6 +4,38 @@ Implementation detail and day-one measurements for the repository's preventive
 gates. The binding rules still live in `AGENTS.md`; this doc is the reference
 for how each gate is wired and why.
 
+## Working across repositories
+
+Clone the four trusted checkouts side by side using their GitHub names.
+Each `./siblings` launcher uses the Python 3.9+ runner in this repo.
+Set `SIBLINGS_ROOT` to override the parent directory. A linked worktree
+uses its own checkout and finds peers beside its primary checkout.
+Ordinary repo tasks work without siblings.
+
+```sh
+./siblings                               # branches, upstream and working tree
+./siblings fetch                         # refresh origin refs without pulling
+./siblings --changed diff --base         # review local commits and tracked edits
+./siblings grep 'sync-check'             # literal search of tracked text
+./siblings --repo fund --repo anki run git log -1 --oneline
+./siblings check                         # make sync-check across the workspace
+./siblings --changed gate --dry-run      # preview verification for changed repos
+./siblings --changed gate                # run one gate at a time
+```
+
+Use `--repo NAME` before the command to limit scope. Plain `diff` compares
+against HEAD. The `--base` and `--changed` options use the merge base with
+the local origin/master ref here and origin/main elsewhere. Untracked files
+count for selection and appear in status. Git diff omits their contents.
+A missing checkout or ref fails visibly. Each repo still gets a turn.
+Exit codes are 0 for success, 1 for no grep matches anywhere and 2 for errors.
+
+Review `gate --dry-run` for exact commands. Fund uses `make verify` (CI also
+runs pre-commit hooks). Networking uses Docker on macOS. Normal target side
+effects apply, including regenerated command mirrors and build outputs.
+`run` passes arguments directly in each directory. It can change files.
+Preview with `run --dry-run COMMAND ...` and use trusted checkouts only.
+
 ## `make precommit-fix` hook phases
 
 `precommit-fix` runs the hooks twice: an auto-fix pass
