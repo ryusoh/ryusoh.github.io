@@ -18,6 +18,9 @@ bumps.
 - **Shared checkout on `master`:** The user reviews diffs in VSCode and commits
   accepted work. If edits vanish from `git status`, run `git log --oneline -3`
   once (fresh user commit) and continue from `HEAD`.
+- After verification, only the originating coordinator runs `sibling-repo-sync`
+  once for reusable tooling, gate or shared agent improvements. Skip local-only
+  work and incoming syncs.
 - **Commit/push only when asked** (or when a skill explicitly authorizes it).
   Branch off `master` for PRs.
 - **Disjoint edits:** Stage only your files (`git add <file>`). Leave foreign

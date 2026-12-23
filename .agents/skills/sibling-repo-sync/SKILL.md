@@ -1,12 +1,26 @@
 ---
 name: sibling-repo-sync
-description: Propagate a tooling/gate improvement from this repo to the sibling repos (fund, anki, networking) — adapt, don't copy
+description: Propagate a reusable tooling, gate or shared agent improvement from this repo to the sibling repos (fund, anki, networking) — adapt, don't copy
 argument-hint: "[what to sync, e.g. 'the complexity gate' or 'depcheck']"
 ---
 
-Propagate an improvement from `~/dev/ryusoh.github.io` to the sibling repos
-(verify against each repo's current `AGENTS.md` and `Makefile`, as details
-drift).
+## Choose targets
+
+For manual requests, follow the requested change and scope. For automatic
+runs, the originating coordinator evaluates the verified diff once. Ignore
+incidental edits, application logic, research, and generated outputs. Stop for
+local-only work or an incoming sync. Respect each repo's approval rules.
+
+Before reading any sibling files, identify where the improvement applies.
+All three share agent workflows and JS and Python tools. Fund runs a dashboard
+and pipeline, Anki builds addons, and networking has no Pages UI. Read only
+the matching profiles from the source repo root and check each candidate's
+current `AGENTS.md`, `Makefile`, and relevant files. Skip equivalent or
+inapplicable implementations. Stop if no targets remain.
+
+- `.agents/skills/sibling-repo-sync/references/fund.md`
+- `.agents/skills/sibling-repo-sync/references/anki.md`
+- `.agents/skills/sibling-repo-sync/references/networking.md`
 
 ## Shared sibling traits vs. repo-specific quirks
 
@@ -32,59 +46,13 @@ drift).
   `eslint.config.cjs`; `networking` — no md linter, `.prettierignore` covers
   `.agents/state/`. When adding a gate, prefer gitignore-aware targeting or an
   explicit ignore entry for `.agents/state/`.
-- This skill exists in all four repos with perspective flipped to the home
-  repo; sync improvements to this skill back to the other three copies.
-
-## Sibling repo profiles
-
-- **`~/dev/fund`** — static vanilla-JS/CSS dashboard + Python data pipeline;
-  default branch **`main`**. CI gate: `make precommit-fix` (format + lint +
-  JS/Python tests + `.pre-commit-config.yaml` hooks incl. eslint
-  `--max-warnings=0`, `make design-check` for `DESIGN.md`); `make verify` adds
-  mypy/bandit/sync-check but skips pre-commit hooks, so it is no substitute.
-  Import aliases via import map (`@js/*`); `data/` is pipeline-generated
-  (regenerate, leave unedited); complexity ratchet via
-  `eslint-suppressions.json` + Python `xenon`. PR diff-coverage collects only
-  from `js/**/*.js`. Heavy images are CSS `background:` sites (use `image-set()`
-  rather than `<picture>`); `sharp` is a devDependency.
-  `~/dev/fund/scripts/agents/check_commit_message.py` + `commit-lint.yml` gate
-  PR titles (`type(scope): summary`, lower-case scope `[a-z0-9._/-]`,
-  ≤ 72 chars) — keep those fund-only when porting back here.
-- **`~/dev/anki`** — JS + Python Anki addons; no `.pre-commit-config.yaml`. CI
-  gate: `make precommit SKIP=1` (`fmt-check lint typecheck-js quality-py check
-sync-check thinking-check bot-pr-check`, with `lint` including `design-check`
-  inside `VERIFY_GATE`); `precommit-fix` with `YOLO=1`/`MSG=` runs `git add -A`.
-  Aliases via `package.json` `imports` (`#js/*`, `#ui/*`). Addon dirs are real
-  Python packages (`__init__.py` present — import-linter works). Has generated
-  `data/anki/`, Conventional Commits, and `sharp` devDependency; heavy site
-  images are CSS backgrounds (`assets/backgrounds/*`, `mobile_bg.jpg`), while
-  addon PNGs ship to desktop. Jest runs under `review_heatmap/tests/`; scoped
-  Python tests run from repo root (`conftest.py` mocks `aqt`/`anki`) via
-  `make test-py SUITE=<addon>/tests` or `make test-addon ADDON=<dir>`;
-  `xenon --max-average A` (`complexity-py`) scans all of `$(PY_ALL)` excluding
-  vendored dirs. `tests/test_docs_liquid_guard.py` scans tracked
-  `git ls-files "*.md"`, so check untracked `.md` files directly before
-  staging. Durable guidance: `AGENTS.md`, `docs/lint-and-quality.md`,
-  `docs/gotchas.md`. Leave pre-existing unrelated dead CSS refs untouched.
-- **`~/dev/networking`** — JS + Python; no `.pre-commit-config.yaml`. CI gate:
-  `make precommit` (on macOS: `make precommit-docker`, because raw-socket tests
-  fail on host; host `make test-py`/`lint`/`thinking-check` need
-  `PY=/Users/lz/dev/.venv/bin/python3` when system `python3` lacks
-  `pytest`/`xenon`). `precommit-docker` exits 0 amid noisy logs — judge by exit
-  code; cold path (colima + image build + tests) takes 10+ min, so warm Docker
-  early and run once at the end. `Dockerfile.precommit` installs
-  `requirements-dev.txt` + `npm ci`. `AGENTS.md` restricts unrequested
-  dep/config edits and pins jest v29; covers `adblock/` (no `gov_bypass/`). No
-  stylelint (prettier handles CSS) and no GitHub Pages hosting surface.
-  `ci.yml` rejects empty PRs. `ship` uses `<primary-branch>`/`<branch_name>`
-  placeholders and asks before push. Generated outputs: `coverage/`,
-  `adblock/dist/`, `nas_proxy/out/`, `.claude/commands/`, command logs. Delete
-  any leftover gitignored `.stryker-tmp/sandbox-*` if Jest complains about
-  empty test files.
+- Adapt shared skill changes to each selected repo's perspective in the
+  original run. Incoming syncs must never initiate another sync.
 
 ## Process
 
-Delegate one subagent per sibling repo to research, edit, and run scoped fast
+Mark assignments as incoming syncs. Delegate one subagent per applicable
+sibling to research, edit, and run scoped fast
 checks in parallel, **but serialize `npm install` / uncached `npx` calls
 (shared `~/.npm` cache lock) and the final full-repo CI-parity gate (one repo
 at a time) to avoid cache-lock hangs and CPU oversubscription on the shared
@@ -120,13 +88,14 @@ host**. When installing npm devDependencies, pass `--prefer-offline --no-audit
 8. **Finish per repo:** iterate with scoped checks, then run the full CI-parity
    gate once at the end sequentially across repos after parallel scoped edits
    finish (for docs-only changes in `networking`, decide whether the 10-min
-   container run is warranted first). Format new config files, update the repo's `AGENTS.md` and gate docs, leave changes uncommitted, and
+   container run is warranted first). Format new config files, update
+   affected guidance, leave changes uncommitted, and
    report: violation counts, resolution proof, files changed, probe exit codes,
    gate result, and evidenced skip decisions.
 
 ## After the sync & resilience
 
-- Update the sibling profiles above with any newly discovered drift; keep
+- Update the relevant profile files with any newly discovered drift; keep
   repo-specific docs inside each sibling repo.
 - Because each subagent is isolated to its own repo, if a provider error kills
   parallel workers mid-flight, resume each failed worker to audit `git status`
