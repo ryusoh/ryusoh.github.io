@@ -102,6 +102,7 @@ precommit-fix: hooks sync-check bot-pr-check docs-check
 # jest-related pass) and does not stage anything. Use this while editing;
 # run precommit-fix once before opening a PR.
 gate: check test
+	@python3 -m unittest discover -s tools/__tests__ -p test_siblings.py
 
 # .claude/commands/ is generated from .agents/skills/ (the canonical source) by
 # tools/sync_commands.py. Fail if regeneration is not a no-op (content hash of

@@ -45,6 +45,9 @@ bumps.
 6. **Fast text search:** Use `git grep -I` so binary tiers in `assets/` and
    gitignored worktrees in `.agents/state/` are skipped.
 
+Use `./siblings` for cross-repo status and `./siblings --help` for commands.
+See [workspace setup](docs/gates.md#working-across-repositories).
+
 ## Core Commands (`Makefile`)
 
 | Need                                  | Command                                                                    |
