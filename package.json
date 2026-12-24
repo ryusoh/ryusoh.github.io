@@ -19,6 +19,14 @@
     "bin": {
         "page": "./scripts/build-page.mjs"
     },
+    "overrides": {
+        "glob": "14.0.6",
+        "minimatch": "11.0.22",
+        "parse5": "8.1.1",
+        "typed-rest-client": {
+            "qs": "6.17.2"
+        }
+    },
     "devDependencies": {
         "@babel/core": "^7.29.21",
         "@babel/plugin-transform-modules-commonjs": "^7.29.16",
