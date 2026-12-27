@@ -6,12 +6,30 @@ argument-hint: '[path/to/action-items.md]'
 # Implement action items
 
 Execute the work orders in **$ARGUMENTS** (or the doc from the conversation) in
-order, one at a time. You are the implementer: the authoring agent verified
-the anchors and snippets, so apply them literally and report anything that
-doesn't fit rather than redesigning it.
+order, one at a time. Apply the verified anchors and snippets literally and
+report anything that doesn't fit.
 
 Invoking this skill (including via `/goal`) authorizes a local commit per
 verified work order. Pushing stays with the user.
+
+## Register or resume
+
+Use the same explicit state file throughout. Pick a fresh task name on first
+use. Replace the sample path and work order number as needed.
+
+```sh
+site_ledger() { python3 -m tools.task_harness --state-file .agents/state/site-fix.json "$@"; }
+site_ledger init docs/research/site-fix.md
+site_ledger reconcile
+site_ledger current
+site_ledger render-worker-prompt 1
+```
+
+Run `init` only once. After interruption or compaction, check
+`git status --short`, `git log -n 5 --oneline` and `site_ledger reconcile`.
+Inspect unresolved work with `site_ledger current`. Stop on changed acceptance
+criteria, verification commands or protected tests. Ask the coordinator
+to review the change before starting a replacement plan.
 
 ## Per work order
 
@@ -19,37 +37,34 @@ verified work order. Pushing stays with the user.
    `[visual]` → implement, and flag "visual — human review required" in the
    report.
 2. **Anchor.** Find the exact `Find` string in the named file. If it doesn't
-   match exactly, record the mismatch and move to the next item — the doc's
-   author fixes work orders, not you.
+   match exactly, record the mismatch with `site_ledger record-failure`
+   and flag it for the author.
 3. **Change.** Make exactly the stated change and nothing else, keeping
    `js/vendor/` and `*.min.js` untouched.
-4. **Verify.** Run the item's Verify commands plus the preamble's format/lint
-   commands, covering every file type you touched (`make gate` is the
-   non-staging CI-parity gate). Confirm the verification can actually go red on
-   the unfixed state. On failure, apply the item's fallback once if it has one;
-   otherwise undo your edit (confirm with `git diff <file>` that every hunk is
-   yours), record the failure, and move on.
-5. **Commit that item alone.** `git add <the files you changed>`; a
-   Conventional Commits subject (`type(scope): summary`) with the work-order
-   number in the body. Each item gets its own new commit — leave earlier
-   commits and the remote as they are.
+4. **Verify.** Run each Verify command unchanged and the preamble's lint and
+   format commands. Try to disprove the stated outcome with a counterexample
+   on a synthetic fixture. Show a failure before and a pass after the change.
+   Keep the existing acceptance tests intact. Record a failure with a concise
+   summary, for example
+   `site_ledger record-failure 1 --expected 'one visible card' --actual 'two cards' --attempt 'deduplicated IDs'`.
+   Never paste credentials, raw logs or image metadata. For a retry, read
+   `site_ledger render-worker-prompt 1` and try the stated fallback once.
+   If a failure repeats or the ledger escalates, preserve the work and stop
+   that item for review.
+5. **Commit that item alone.** Stage only the edited files. Use
+   `type(scope): summary` with the work order number in the commit body.
+   Leave earlier commits and the remote as they are. Run
+   `site_ledger record-commit 1 "$(git rev-parse HEAD)"` for the verified item.
 
 ## Final report
 
-Each work order as done (commit hash) / skipped (`[skip]`) / failed (anchor
-mismatch or red verification, with the failing command's output). Report only
-what you verified this run.
-
-## Resume protocol
-
-After an interruption or compaction: `git status --short`,
-`git log -n 5 --oneline`, and the task state ledger
-(`python3 -m tools.task_harness status <task-id>`, `.agents/state/<task>.json`,
-or the governing doc) identify the first work order without a commit. State its
-number, target file, and Verify command before calling tools.
+Run `site_ledger verify-all`. Report each completed item with its commit, commands,
+counterexample and result. List skipped, failed or escalated work separately.
+Identify the hardest change to undo, anything left untested and decisions
+made without user input. For critical behavior, have an independent reviewer
+try another counterexample on the recorded commit before accepting it.
 
 ## Unattended runs
 
-The user may wrap this skill in a `/goal` session (e.g. completion criterion:
-all non-`[skip]` items committed with green Verify commands); keep the skill
-itself harness-agnostic.
+A `/goal` session can use all non-skipped orders committed with passing
+checks as its completion criterion. An escalated order remains unresolved.

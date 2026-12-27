@@ -34,10 +34,18 @@ Replace or extend the doc's action-items section with:
     - `[skip]` — requires design judgment or new tests (two-line pointer only;
       routed to a stronger model)
 
-    Each order specifies **File**, **Find** (exact unique anchor), **Change**,
-    **Verify** (scoped commands like `npx jest tests/js/<file>` or
-    `./scripts/run-npx.sh stylelint <file>`), and a one-line guardrail for any
-    verified trap (fallback path, execution order, minified twin).
+    Use a heading like `### Work Order 1: Keep navigation visible [visual]`.
+    Put each field on its own line. List repository-relative paths separated
+    by commas. Include the following fields for each actionable order.
+    - **File** or **Files** lists the writable scope.
+    - **Find** gives a unique anchor and **Change** describes the edit.
+    - **Accept** states the observable outcome and a counterexample to test.
+    - **Verify** gives the scoped command, such as `npx jest tests/js/<file>`.
+    - **Protected** lists existing tracked acceptance tests that must stay
+      unchanged. For critical behavior, pin these before assigning the work.
+      Add new tests outside the protected paths.
+
+    Include a one-line guardrail for any known trap.
 
 ## Finish
 
