@@ -36,6 +36,26 @@ effects apply, including regenerated command mirrors and build outputs.
 `run` passes arguments directly in each directory. It can change files.
 Preview with `run --dry-run COMMAND ...` and use trusted checkouts only.
 
+## Task ledger
+
+Use the `implement-action-items` skill and a dedicated `--state-file` for
+each plan. At initialization, `tools/task_harness.py` records the work order
+criteria, verification commands and clean tracked paths listed in **Protected**.
+A changed plan or protected test blocks further work pending review.
+
+`record-commit` requires a reachable commit with a change in the declared
+scope. `reconcile` and `verify-all` recheck that evidence. Fetch missing history
+if a shallow clone lacks the parent. Run the actual checks separately and
+report what they proved. A skipped order counts as closed and has no test result.
+
+Use `record-failure` for short expected, actual and attempted-fix summaries.
+A repeated identical failure or three unsuccessful attempts stops automatic
+retries. The coordinator reviews escalated work before recording a verified fix
+or documenting an explicit deferral.
+
+Run `python3 -m pytest -q tools/__tests__/test_task_harness.py` for isolated
+Git and CLI regression tests.
+
 ## `make precommit-fix` hook phases
 
 `precommit-fix` runs the hooks twice: an auto-fix pass

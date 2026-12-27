@@ -26,6 +26,8 @@ bumps.
   work and incoming syncs.
 - **Commit/push only when asked** (or when a skill explicitly authorizes it).
   Branch off `master` for PRs.
+- **Work orders:** Use the [task ledger](docs/gates.md#task-ledger) to recheck
+  commit evidence and protected tests before resuming or reporting completion.
 - **Disjoint edits:** Stage only your files (`git add <file>`). Leave foreign
   uncommitted edits alone; `make precommit-fix` runs `git add -u`, so use
   `make gate` when foreign uncommitted work sits in the tree. Destructive git
