@@ -139,7 +139,7 @@ def run(*args: str, cwd: Path | None = None) -> str:
     ).stdout.strip()
 
 
-def snapshot(url: str, sha: str) -> dict[str, Any]:
+def snapshot(url: str, sha: str, *, merged: bool = False) -> dict[str, Any]:
     pr: dict[str, Any] = json.loads(
         run(
             "gh",
@@ -152,7 +152,7 @@ def snapshot(url: str, sha: str) -> dict[str, Any]:
     )
     require(
         pr["headRefOid"] == sha
-        and pr["state"] == "OPEN"
+        and pr["state"] == ("MERGED" if merged else "OPEN")
         and pr["isCrossRepository"] is False
     )
     return pr
