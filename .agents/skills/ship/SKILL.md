@@ -34,8 +34,8 @@ When the change ships as a PR (branch off `master` per AGENTS.md):
    Title is a Conventional Commit subject ≤ 72 chars (squash merges use it
    verbatim); the body carries what & why, verification commands with
    pasted results, and "no visual surface" (or a draft visual-review note).
-   Publish PR artifacts per `docs/gates.md` for substantive changes,
-   refreshing evidence after revisions, checks and independent review.
+   Check the head SHA on automatic PR artifacts per `docs/gates.md`.
+   Reserve the local publisher for approved supplemental evidence.
 2. Wait for green with `gh pr checks <N> --repo ryusoh/ryusoh.github.io --watch`
    (exits non-zero on failure; background it for long suites). Never parse
    the checks table yourself — check names contain spaces and break naive

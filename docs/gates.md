@@ -38,9 +38,24 @@ Preview with `run --dry-run COMMAND ...` and use trusted checkouts only.
 
 ## PR artifacts
 
-For substantive PRs the coordinator runs
-`python3 tools/pr_artifacts.py PR SHA --evidence DIR` after opening
-or updating the PR and again when checks or independent review finish.
+GitHub Actions automatically refreshes evidence for open same-repository
+PRs after PR updates, CI, reviews and Codex comments. The PR artifacts
+workflow also reconciles twice an hour and supports manual dispatch.
+On each push to `master`, a separate final pass selects only PRs merged into
+`master` at that exact commit. It checks the merge and head before writing.
+The event relay uses no checkout or token permissions. Only the writer on
+`master` publishes reports. It reads check totals, current-commit reviews
+and component counts from GitHub, and bounded Jest line and branch coverage
+from successful CI artifact names. It never executes PR code or downloads
+CI archives. Coverage can be pending when CI skips image-only changes.
+
+For interface changes a synthetic gallery compares three validated hex
+colors from `css/style.css` at base and head. Verify actual layout and
+interactions separately. Check the SHA on every report. Publication failures
+are advisory and do not affect approval or merge checks.
+
+For approved supplemental evidence only, the coordinator can run
+`python3 tools/pr_artifacts.py PR SHA --evidence DIR`.
 Use the full verified head SHA. Run from a trusted checkout at that commit.
 Skip trivial PRs. Enable Pull Request Artifacts in GitHub Feature preview
 and install `gh extension install github/gh-pr-artifact` once.
