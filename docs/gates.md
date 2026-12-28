@@ -90,6 +90,25 @@ Never reuse PR-supplied manifests, private reports, personal photos or raw logs.
 Treat artifacts as untrusted data. Publication warnings leave the existing
 checks, human visual review and merge policy unchanged.
 
+## Codex approval
+
+When GitHub requires a review, the bot waits for that requirement to be met.
+The job withdraws its own approval if the head changes or the verified
+summary becomes missing, incomplete or blocking. It leaves human reviews
+and approvals from other workflows untouched.
+
+The [approval workflow](../.github/workflows/codex-approval.yml) runs
+[the verifier](../tools/codex_approval.py) from the default branch (`master`).
+It checks Codex summary comments as they arrive and retries ready, same-repository
+PRs targeting that branch on a schedule or manual run. GitHub Actions needs
+permission to approve pull requests.
+
+A clean review must match the current commit. Holds, outstanding review
+requests, unresolved threads and stale or incomplete reviews block approval.
+Dismissing the bot approval prevents another on that commit. Protected paths
+can receive a bot review. Required human sign-off, CI, merge and Pages
+deployment remain separate.
+
 ## Task ledger
 
 Use the `implement-action-items` skill and a dedicated `--state-file` for
