@@ -25,7 +25,8 @@ bumps.
   once for reusable tooling, gate or shared agent improvements. Skip local-only
   work and incoming syncs.
 - **Commit/push only when asked** (or when a skill explicitly authorizes it).
-  Branch off `master` for PRs.
+  Branch off `master` for PRs. For substantive PRs, publish and refresh
+  [PR artifacts](docs/gates.md#pr-artifacts) from approved evidence.
 - **Work orders:** Use the [task ledger](docs/gates.md#task-ledger) to recheck
   commit evidence and protected tests before resuming or reporting completion.
 - **Disjoint edits:** Stage only your files (`git add <file>`). Leave foreign
