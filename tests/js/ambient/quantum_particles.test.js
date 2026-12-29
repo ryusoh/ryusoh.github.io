@@ -176,8 +176,8 @@ describe('quantum_particles.js', () => {
         });
     });
 
-    describe('hasWebGLSupport', () => {
-        it('should return true if webgl context is available', () => {
+    describe('createParticleContext', () => {
+        it('returns the renderer context and its canvas', () => {
             const mockCanvas = {
                 getContext: jest.fn().mockReturnValue({}),
             };
@@ -185,10 +185,12 @@ describe('quantum_particles.js', () => {
             window.WebGLRenderingContext = true;
 
             const qp = getQuantumParticles();
-            expect(qp.hasWebGLSupport()).toBe(true);
+            const context = qp.createParticleContext(false);
+            expect(context.canvas).toBe(mockCanvas);
+            expect(context.gl).toBeTruthy();
         });
 
-        it('should return false if getContext throws', () => {
+        it('returns null if getContext throws', () => {
             const mockCanvas = {
                 getContext: jest.fn().mockImplementation(() => {
                     throw new Error('WebGL failed');
@@ -196,17 +198,17 @@ describe('quantum_particles.js', () => {
             };
             jest.spyOn(document, 'createElement').mockReturnValue(mockCanvas);
             const qp = getQuantumParticles();
-            expect(qp.hasWebGLSupport()).toBe(false);
+            expect(qp.createParticleContext(false)).toBeNull();
         });
     });
 
-    it('should log warning and return false if createElement fails', () => {
+    it('returns null if createElement fails', () => {
         const spy = jest.spyOn(document, 'createElement').mockImplementation(() => {
             throw new Error('createElement failed');
         });
         try {
             const qp = getQuantumParticles();
-            expect(qp.hasWebGLSupport()).toBe(false);
+            expect(qp.createParticleContext(false)).toBeNull();
         } finally {
             spy.mockRestore();
         }
@@ -477,6 +479,45 @@ describe('quantum_particles.js', () => {
                 drawArrays: jest.fn(),
             };
         }
+
+        it('checks for a performance caveat on the real context and reuses it for rendering', async () => {
+            const qp = getQuantumParticles();
+            const gl = mockContext();
+            const getContext = window.HTMLCanvasElement.prototype.getContext;
+            getContext.mockClear().mockReturnValue(gl);
+            jest.spyOn(window, 'requestAnimationFrame').mockReturnValue(1);
+            const context = qp.createParticleContext(false);
+            await qp.initParticles(null, context);
+            expect(getContext).toHaveBeenCalledTimes(1);
+            expect(getContext).toHaveBeenCalledWith(
+                'webgl2',
+                expect.objectContaining({
+                    antialias: true,
+                    alpha: true,
+                    depth: false,
+                    failIfMajorPerformanceCaveat: true,
+                })
+            );
+            expect(context.canvas.isConnected).toBe(true);
+            expect(gl.viewport).toHaveBeenCalledTimes(1);
+            window.dispatchEvent(new Event('resize'));
+            expect(window.requestAnimationFrame).toHaveBeenCalledTimes(1);
+            context.canvas.remove();
+        });
+
+        it('tries WebGL 1 if WebGL 2 is unavailable and respects explicit effect mode', () => {
+            const qp = getQuantumParticles();
+            const gl = mockContext();
+            const getContext = window.HTMLCanvasElement.prototype.getContext;
+            getContext.mockReturnValueOnce(null).mockReturnValueOnce(gl);
+            expect(qp.createParticleContext(true).gl).toBe(gl);
+            expect(getContext).toHaveBeenLastCalledWith(
+                'webgl',
+                expect.objectContaining({
+                    failIfMajorPerformanceCaveat: false,
+                })
+            );
+        });
 
         it('draws the same perspective, additive particles and pointer motion directly in WebGL', async () => {
             const qp = getQuantumParticles();

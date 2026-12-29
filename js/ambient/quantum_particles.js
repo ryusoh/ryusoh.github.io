@@ -68,20 +68,24 @@
         }
     }
 
-    function hasWebGLSupport() {
-        if (typeof window === 'undefined' || !window.WebGLRenderingContext) {
-            return false;
-        }
+    /** @param {boolean} forceEnabled */
+    function createParticleContext(forceEnabled) {
         try {
             const canvas = document.createElement('canvas');
-            return !!(
-                canvas.getContext('webgl', { failIfMajorPerformanceCaveat: true }) ||
-                canvas.getContext('experimental-webgl', { failIfMajorPerformanceCaveat: true })
+            // Additive point sprites use no depth test. Probe the same context we draw into.
+            const options = {
+                alpha: true,
+                antialias: true,
+                depth: false,
+                failIfMajorPerformanceCaveat: !forceEnabled,
+            };
+            const gl = /** @type {WebGLRenderingContext | null} */ (
+                canvas.getContext('webgl2', options) || canvas.getContext('webgl', options)
             );
+            return gl ? { canvas, gl } : null;
         } catch (e) {
-            // Fallback gracefully if WebGL context creation fails
             logSafeWarning('WebGL context creation failed:', e);
-            return false;
+            return null;
         }
     }
 
@@ -332,15 +336,11 @@
     /**
      * @param {string | null} forceMode
      */
-    async function initParticles(forceMode) {
-        const canvas = document.createElement('canvas');
-        const options = { antialias: true, alpha: true };
-        const gl = /** @type {WebGLRenderingContext | null} */ (
-            canvas.getContext('webgl2', options) || canvas.getContext('webgl', options)
-        );
-        if (!gl) {
+    async function initParticles(forceMode, context = createParticleContext(false)) {
+        if (!context) {
             throw new Error('WebGL unavailable');
         }
+        const { canvas, gl } = context;
 
         const data = createParticleSystem(Math.round(PARTICLE_COUNT * getMultiplier(forceMode)));
         let uniforms = setupRenderer(gl, data);
@@ -394,7 +394,10 @@
             ticking = false;
         };
         const resize = () => {
-            if (!ticking) {
+            if (
+                !ticking &&
+                (window.innerWidth !== cachedWidth || window.innerHeight !== cachedHeight)
+            ) {
                 ticking = true;
                 window.requestAnimationFrame(setSize);
             }
@@ -457,7 +460,9 @@
             return true;
         }
         return (
-            prefersReducedMotion() || window.innerWidth < MIN_VIEWPORT_WIDTH || !hasWebGLSupport()
+            prefersReducedMotion() ||
+            window.innerWidth < MIN_VIEWPORT_WIDTH ||
+            !window.WebGLRenderingContext
         );
     }
 
@@ -503,11 +508,15 @@
         ) {
             return;
         }
+        const context = createParticleContext(forceEnabled);
+        if (!context) {
+            return;
+        }
         /** @type {Object & { __AmbientQuantumParticlesLoaded?: boolean }} */ (
             window
         ).__AmbientQuantumParticlesLoaded = true;
 
-        initParticles(forceMode).catch((error) => {
+        initParticles(forceMode, context).catch((error) => {
             /** @type {Object & { __AmbientQuantumParticlesLoaded?: boolean }} */ (
                 window
             ).__AmbientQuantumParticlesLoaded = false;
@@ -527,7 +536,7 @@
             ready,
             clamp,
             prefersReducedMotion,
-            hasWebGLSupport,
+            createParticleContext,
             isSearchParamAvailable,
             getForceMode,
             updateCachedDimensions,

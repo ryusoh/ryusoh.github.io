@@ -68,6 +68,23 @@ describe('AssetPreloader', () => {
         }
     );
 
+    test('prepares desktop hover effects during the full-size download without fetching gallery images', () => {
+        const ratio = window.devicePixelRatio;
+        window.devicePixelRatio = 2;
+        document.body.dataset.pageType = 'home';
+        try {
+            jest.spyOn(document, 'readyState', 'get').mockReturnValue('interactive');
+            jest.isolateModules(() => require('../../js/preloader.js'));
+            expect(document.head.querySelectorAll('script')).toHaveLength(3);
+            window.dispatchEvent(new Event('load'));
+            expect(document.head.querySelectorAll('script')).toHaveLength(3);
+            expect(links()).toHaveLength(0);
+        } finally {
+            window.devicePixelRatio = ratio;
+            delete document.body.dataset.pageType;
+        }
+    });
+
     test('skips preview downloads on touch devices', () => {
         const original = window.matchMedia;
         window.matchMedia = jest.fn(() => ({ matches: true }));

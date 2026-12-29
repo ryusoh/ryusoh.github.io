@@ -29,7 +29,8 @@
                 document.head.appendChild(script);
             }
         };
-        if (document.readyState === 'complete') {
+        const highDensityDesktop = window.innerWidth >= 1024 && window.devicePixelRatio > 1;
+        if (highDensityDesktop || document.readyState === 'complete') {
             start();
         } else {
             window.addEventListener('load', start);
@@ -309,11 +310,15 @@
         }
     }
 
-    // Initialize the preloader when the page loads
-    document.addEventListener('DOMContentLoaded', () => {
-        const preloader = new AssetPreloader();
-        preloader.init();
-    });
+    function startPreloader() {
+        new AssetPreloader().init();
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', startPreloader, { once: true });
+    } else {
+        startPreloader();
+    }
 
     const testing = { AssetPreloader };
     if (typeof window !== 'undefined') {
