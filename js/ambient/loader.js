@@ -96,8 +96,9 @@
         if (document.body?.getAttribute('data-page-type') === 'home' && loader) {
             Promise.all([
                 loader.loadCssWithFallback(['/css/ambient/ambient.css']),
-                loader.loadScriptSequential(['/js/ambient/quantum_particles.js'], { defer: true }),
                 loadLegacyAmbient(),
+                // Let the 2D canvas initialize before shader compilation occupies the main thread.
+                loader.loadScriptSequential(['/js/ambient/quantum_particles.js'], { async: false }),
             ]).catch(handleAsyncError);
         }
 
@@ -119,10 +120,21 @@
         }
     }
 
-    // Let the background photograph finish before starting the canvas and WebGL layers.
-    if (typeof document !== 'undefined' && document.readyState !== 'complete') {
-        window.addEventListener('load', start, { once: true });
-    } else {
+    if (typeof document === 'undefined' || document.readyState === 'complete') {
         start();
+    } else {
+        // The deferred loader runs before DOMContentLoaded. A pending full-size
+        // photograph leaves time for graphics setup once navigation is ready.
+        const photo = document.querySelector('#mimida img');
+        if (
+            window.innerWidth >= 1024 &&
+            window.devicePixelRatio > 1 &&
+            photo instanceof window.HTMLImageElement &&
+            !photo.complete
+        ) {
+            document.addEventListener('DOMContentLoaded', start, { once: true });
+        } else {
+            window.addEventListener('load', start, { once: true });
+        }
     }
 })();

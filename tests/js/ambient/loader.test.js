@@ -52,10 +52,10 @@ describe('ambient/loader.js', () => {
         mockCDNLoader.loadScriptSequential.mockReturnValue(new Promise(() => {}));
         require('../../../js/ambient/loader.js');
         expect(mockCDNLoader.loadScriptSequential.mock.calls).toEqual([
-            [['/js/ambient/quantum_particles.js'], { defer: true }],
             [['/js/vendor/sketch.js'], { async: false }],
             [['/js/ambient/config/default.js'], { async: false }],
             [['/js/ambient/ambient.js'], { async: false }],
+            [['/js/ambient/quantum_particles.js'], { async: false }],
         ]);
         delete window.CDNLoader;
         await expect(window.__AmbientLoaderForTesting.loadLegacyAmbient()).resolves.toBeUndefined();
@@ -134,7 +134,50 @@ describe('ambient/loader.js', () => {
         expect(mockCDNLoader.loadCssWithFallback).not.toHaveBeenCalled();
     });
 
-    test('waits for page load before fetching the decorative layers', async () => {
+    test('starts desktop layers once while the high-density photo is downloading', () => {
+        jest.spyOn(document, 'readyState', 'get').mockReturnValue('interactive');
+        const ratio = window.devicePixelRatio;
+        window.devicePixelRatio = 2;
+        const photo = document.createElement('img');
+        photo.src = '/assets/img/p99/test1.jpg';
+        const picture = document.createElement('picture');
+        picture.id = 'mimida';
+        picture.append(photo);
+        document.body.append(picture);
+        try {
+            require('../../../js/ambient/loader.js');
+            expect(mockCDNLoader.loadScriptSequential).not.toHaveBeenCalled();
+            document.dispatchEvent(new Event('DOMContentLoaded'));
+            expect(mockCDNLoader.loadScriptSequential).toHaveBeenCalledTimes(4);
+            window.dispatchEvent(new Event('load'));
+            expect(mockCDNLoader.loadScriptSequential).toHaveBeenCalledTimes(4);
+        } finally {
+            picture.remove();
+            window.devicePixelRatio = ratio;
+        }
+    });
+
+    test('does not block the load event with graphics when the photo is already cached', () => {
+        jest.spyOn(document, 'readyState', 'get').mockReturnValue('interactive');
+        const ratio = window.devicePixelRatio;
+        window.devicePixelRatio = 2;
+        const picture = document.createElement('picture');
+        picture.id = 'mimida';
+        picture.append(document.createElement('img'));
+        document.body.append(picture);
+        try {
+            require('../../../js/ambient/loader.js');
+            document.dispatchEvent(new Event('DOMContentLoaded'));
+            expect(mockCDNLoader.loadScriptSequential).not.toHaveBeenCalled();
+            window.dispatchEvent(new Event('load'));
+            expect(mockCDNLoader.loadScriptSequential).toHaveBeenCalledTimes(4);
+        } finally {
+            picture.remove();
+            window.devicePixelRatio = ratio;
+        }
+    });
+
+    test('waits for page load on standard-density displays', async () => {
         jest.spyOn(document, 'readyState', 'get').mockReturnValue('interactive');
         require('../../../js/ambient/loader.js');
         expect(mockCDNLoader.loadCssWithFallback).not.toHaveBeenCalled();
@@ -142,7 +185,7 @@ describe('ambient/loader.js', () => {
         await Promise.resolve();
         expect(mockCDNLoader.loadScriptSequential).toHaveBeenCalledWith(
             ['/js/ambient/quantum_particles.js'],
-            { defer: true }
+            { async: false }
         );
     });
 
@@ -157,7 +200,7 @@ describe('ambient/loader.js', () => {
 
         expect(mockCDNLoader.loadScriptSequential).toHaveBeenCalledWith(
             ['/js/ambient/quantum_particles.js'],
-            { defer: true }
+            { async: false }
         );
     });
 
@@ -173,7 +216,7 @@ describe('ambient/loader.js', () => {
 
         expect(mockCDNLoader.loadScriptSequential).toHaveBeenCalledWith(
             ['/js/ambient/quantum_particles.js'],
-            { defer: true }
+            { async: false }
         );
         expect(mockCDNLoader.loadScriptSequential).toHaveBeenCalledWith(['/js/vendor/sketch.js'], {
             async: false,
