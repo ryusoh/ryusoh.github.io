@@ -212,6 +212,13 @@ describe('SEO & GEO Site Infrastructure', () => {
         expect(portrait.getAttribute('height')).toBe('1365');
         expect((portrait.getAttribute('alt') || '').trim().length).toBeGreaterThan(0);
         expect(portrait.getAttribute('data-thumbhash')).toBeTruthy();
+        const portraitSources = document.querySelectorAll('.about-portrait source');
+        expect(portraitSources).toHaveLength(2);
+        for (const source of portraitSources) {
+            expect(source.sizes).toBe(
+                '(max-width: 720px) calc(100vw - 36px), (max-width: 768px) 684px, 720px'
+            );
+        }
 
         const bioSection = document.querySelector('[aria-labelledby="bio-heading"]');
         const portraitFigure = bioSection.querySelector('.about-portrait');

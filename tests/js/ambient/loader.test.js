@@ -47,51 +47,18 @@ describe('ambient/loader.js', () => {
         jest.restoreAllMocks();
     });
 
-    test('loadLegacyAmbient covers window.CDNLoader missing gracefully during sequence', async () => {
-        let loadLegacyAmbient;
-        jest.isolateModules(() => {
-            require('../../../js/ambient/loader.js');
-            loadLegacyAmbient = window.__AmbientLoaderForTesting.loadLegacyAmbient;
-        });
-
-        // Test line 38 and 46 missing checks
-        window.CDNLoader = {
-            loadScriptSequential: jest.fn().mockResolvedValueOnce().mockResolvedValueOnce(),
-        };
-
-        // First call will return resolved promise, then in then block line 37 we delete CDNLoader
-        const resolvedPromise = Promise.resolve();
-        window.CDNLoader.loadScriptSequential = jest.fn((args) => {
-            if (args[0].includes('sketch.js')) {
-                delete window.CDNLoader;
-                return resolvedPromise;
-            }
-            return Promise.resolve();
-        });
-
-        // The assertion should be that the result of loadLegacyAmbient resolves successfully
-        // despite window.CDNLoader being deleted midway, preventing crashes.
-        await expect(loadLegacyAmbient()).resolves.toBeUndefined();
-    });
-
-    test('loadLegacyAmbient covers window.CDNLoader missing gracefully when CDNLoader is unmounted midway', async () => {
-        let loadLegacyAmbient;
-        jest.isolateModules(() => {
-            require('../../../js/ambient/loader.js');
-            loadLegacyAmbient = window.__AmbientLoaderForTesting.loadLegacyAmbient;
-        });
-
-        window.CDNLoader = {
-            loadScriptSequential: jest.fn((args) => {
-                if (args[0].includes('config/default.js')) {
-                    delete window.CDNLoader;
-                    return Promise.resolve();
-                }
-                return Promise.resolve();
-            }),
-        };
-
-        await expect(loadLegacyAmbient()).resolves.toBeUndefined();
+    test('starts independent downloads together and preserves sketch execution order', async () => {
+        mockCDNLoader.loadCssWithFallback.mockReturnValue(new Promise(() => {}));
+        mockCDNLoader.loadScriptSequential.mockReturnValue(new Promise(() => {}));
+        require('../../../js/ambient/loader.js');
+        expect(mockCDNLoader.loadScriptSequential.mock.calls).toEqual([
+            [['/js/ambient/quantum_particles.js'], { defer: true }],
+            [['/js/vendor/sketch.js'], { async: false }],
+            [['/js/ambient/config/default.js'], { async: false }],
+            [['/js/ambient/ambient.js'], { async: false }],
+        ]);
+        delete window.CDNLoader;
+        await expect(window.__AmbientLoaderForTesting.loadLegacyAmbient()).resolves.toBeUndefined();
     });
 
     test('exits early if window.CDNLoader goes missing after checking shouldSkipLoader', () => {
@@ -167,6 +134,18 @@ describe('ambient/loader.js', () => {
         expect(mockCDNLoader.loadCssWithFallback).not.toHaveBeenCalled();
     });
 
+    test('waits for page load before fetching the decorative layers', async () => {
+        jest.spyOn(document, 'readyState', 'get').mockReturnValue('interactive');
+        require('../../../js/ambient/loader.js');
+        expect(mockCDNLoader.loadCssWithFallback).not.toHaveBeenCalled();
+        window.dispatchEvent(new Event('load'));
+        await Promise.resolve();
+        expect(mockCDNLoader.loadScriptSequential).toHaveBeenCalledWith(
+            ['/js/ambient/quantum_particles.js'],
+            { defer: true }
+        );
+    });
+
     test('loads quantum particles on home pages', async () => {
         document.body.setAttribute('data-page-type', 'home');
 
@@ -196,14 +175,16 @@ describe('ambient/loader.js', () => {
             ['/js/ambient/quantum_particles.js'],
             { defer: true }
         );
-        expect(mockCDNLoader.loadScriptSequential).toHaveBeenCalledWith(['/js/vendor/sketch.js']);
+        expect(mockCDNLoader.loadScriptSequential).toHaveBeenCalledWith(['/js/vendor/sketch.js'], {
+            async: false,
+        });
         expect(mockCDNLoader.loadScriptSequential).toHaveBeenCalledWith(
             ['/js/ambient/config/default.js'],
-            { defer: true }
+            { async: false }
         );
         expect(mockCDNLoader.loadScriptSequential).toHaveBeenCalledWith(
             ['/js/ambient/ambient.js'],
-            { defer: true }
+            { async: false }
         );
     });
 

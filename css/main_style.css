@@ -260,6 +260,13 @@ canvas {
     background-color: #000;
 }
 
+#mimida img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
 #cont {
     position: fixed;
     z-index: 3;
@@ -470,17 +477,6 @@ footer .mobile-banner.is-visible {
         background: var(--bg-color);
     }
 
-    #mimida {
-        background: url(/assets/img/desktop_background.jpg) center center no-repeat;
-        background: image-set(
-                url('/assets/img/desktop_background.avif') type('image/avif'),
-                url('/assets/img/desktop_background.webp') type('image/webp'),
-                url('/assets/img/desktop_background.jpg') type('image/jpeg')
-            )
-            center center no-repeat;
-        background-size: cover;
-    }
-
     #cont {
         left: 0;
         right: 0;
@@ -491,29 +487,6 @@ footer .mobile-banner.is-visible {
 }
 
 @media screen and (min-width: 450px) {
-    body {
-        background: var(--bg-color) url(/assets/img/desktop_background.jpg) center center no-repeat;
-        background: var(--bg-color)
-            image-set(
-                url('/assets/img/desktop_background.avif') type('image/avif'),
-                url('/assets/img/desktop_background.webp') type('image/webp'),
-                url('/assets/img/desktop_background.jpg') type('image/jpeg')
-            )
-            center center no-repeat;
-        background-size: cover;
-    }
-
-    #mimida {
-        background: url(/assets/img/desktop_background.jpg) center center no-repeat;
-        background: image-set(
-                url('/assets/img/desktop_background.avif') type('image/avif'),
-                url('/assets/img/desktop_background.webp') type('image/webp'),
-                url('/assets/img/desktop_background.jpg') type('image/jpeg')
-            )
-            center center no-repeat;
-        background-size: cover;
-    }
-
     #cont {
         left: 0;
         right: auto;
@@ -1280,7 +1253,7 @@ html.js-enabled #nav {
 }
 
 /* Container ThumbHash overlay: shows the decoded blur-up via a ::before pseudo-element
-   so the element's own CSS background-image (e.g. #mimida) remains visible underneath. */
+   so the element's own CSS background-image remains visible underneath. */
 [data-thumbhash]:not(img) {
     position: relative;
 }

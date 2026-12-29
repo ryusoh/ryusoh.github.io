@@ -1,6 +1,6 @@
 /**
  * js/hover-preview.js
- * Automatically fetches and displays a vertical thumbnail carousel
+ * Displays a vertical thumbnail carousel
  * on the right side of #cont when hovering or focusing portfolio links.
  */
 
@@ -99,6 +99,39 @@
             return src.replace(/\.(jpe?g|png|webp|avif)$/i, '-768.webp');
         }
         return src;
+    }
+
+    /**
+     * Older pages without a usable inline preview fall back to the gallery HTML.
+     * @param {Element} link
+     * @param {string} projectId
+     * @param {string} url
+     */
+    function cacheInlinePreview(link, projectId, url) {
+        const raw = link.getAttribute('data-preview');
+        if (!raw) {
+            return;
+        }
+        try {
+            const images = [];
+            const thumbhashes = [];
+            for (const [src, hash] of JSON.parse(raw)) {
+                const thumbnail = toThumbnailUrl(src);
+                if (!thumbnail) {
+                    return;
+                }
+                images.push(thumbnail);
+                thumbhashes.push(hash || '');
+            }
+            if (images.length) {
+                const title = link.textContent?.trim() || 'Project';
+                const data = { url, title, images, thumbhashes };
+                projectCache.set(projectId, data);
+                projectCache.set(url, data);
+            }
+        } catch {
+            // A malformed preview leaves the HTML fallback available.
+        }
     }
 
     /**
@@ -229,11 +262,6 @@
                     if (projectId) {
                         projectCache.set(projectId, parsed);
                     }
-                    // Warm up browser & GPU decode cache for first 4 images
-                    const preloadCount = Math.min(parsed.images.length, 4);
-                    for (let i = 0; i < preloadCount; i++) {
-                        prefetchImage(parsed.images[i]);
-                    }
                 }
                 return parsed;
             })
@@ -267,6 +295,44 @@
      * @type {HTMLElement | null}
      */
     let trackEl = null;
+
+    /** @type {IntersectionObserver | null} */
+    let thumbnailObserver = null;
+
+    function stopObservingThumbnails() {
+        thumbnailObserver?.disconnect();
+        thumbnailObserver = null;
+    }
+
+    function observeThumbnails() {
+        stopObservingThumbnails();
+        if (typeof IntersectionObserver !== 'function') {
+            return;
+        }
+        // Native lazy loading can look several screens ahead of this narrow, clipped track.
+        const observer = new IntersectionObserver(
+            (entries) => {
+                for (const entry of entries) {
+                    if (!entry.isIntersecting || observer !== thumbnailObserver) {
+                        continue;
+                    }
+                    const img = /** @type {HTMLImageElement} */ (entry.target);
+                    observer.unobserve(img);
+                    if (img.dataset.src) {
+                        img.src = img.dataset.src;
+                        delete img.dataset.src;
+                    }
+                    if (img.dataset.pendingHash) {
+                        img.dataset.thumbhash = img.dataset.pendingHash;
+                        delete img.dataset.pendingHash;
+                        window.ThumbHashInit?.applyThumbHash?.(img);
+                    }
+                }
+            },
+            { root: carouselEl, rootMargin: '200px 0px' }
+        );
+        thumbnailObserver = observer;
+    }
 
     /**
      * @type {string | null}
@@ -406,13 +472,24 @@
         a.setAttribute('aria-label', data.title + ' thumbnail ' + (index + 1));
 
         const img = document.createElement('img');
-        img.src = src;
-        if (hash) {
-            img.setAttribute('data-thumbhash', hash);
-        }
         img.alt = data.title;
         img.setAttribute('loading', isEager ? 'eager' : 'lazy');
         img.setAttribute('decoding', 'async');
+        if (!isEager) {
+            img.setAttribute('fetchpriority', 'low');
+        }
+        if (!isEager && thumbnailObserver) {
+            img.dataset.src = src;
+            if (hash) {
+                img.dataset.pendingHash = hash;
+            }
+            thumbnailObserver.observe(img);
+        } else {
+            if (hash) {
+                img.dataset.thumbhash = hash;
+            }
+            img.src = src;
+        }
 
         a.appendChild(img);
         return a;
@@ -464,6 +541,7 @@
         // Render duplicate sets to allow seamless infinite vertical drift
         const imagesList = [...data.images, ...data.images];
         const thumbhashesList = data.thumbhashes ? [...data.thumbhashes, ...data.thumbhashes] : [];
+        observeThumbnails();
         trackEl.textContent = '';
         for (let i = 0; i < imagesList.length; i++) {
             const src = imagesList[i];
@@ -517,11 +595,20 @@
             carouselEl.setAttribute('aria-hidden', 'false');
             startDrift();
         } else {
+            // The previous project's links must not remain clickable during the fetch.
+            stopDrift();
+            stopObservingThumbnails();
+            if (trackEl) {
+                trackEl.textContent = '';
+            }
             activeProjectId = projectId;
             carouselEl.classList.add('is-active');
             carouselEl.setAttribute('aria-hidden', 'false');
             fetchProjectImages(projectUrl).then((data) => {
                 if (data && activeProjectId === projectId) {
+                    for (const src of data.images.slice(0, 4)) {
+                        prefetchImage(src);
+                    }
                     renderProjectThumbnails(data);
                     startDrift();
                 }
@@ -565,6 +652,7 @@
             carouselEl.setAttribute('aria-hidden', 'true');
         }
         activeProjectId = null;
+        stopObservingThumbnails();
         stopDrift();
     }
 
@@ -645,9 +733,10 @@
                 continue;
             }
 
-            // Auto-prefetch in background so images are available before first hover
-            fetchProjectImages(href);
-
+            cacheInlinePreview(link, projectId, href);
+            if (link === document.activeElement || link.matches(':hover')) {
+                showPreview(projectId, href);
+            }
             link.addEventListener('mouseenter', () => {
                 showPreview(projectId, href);
             });

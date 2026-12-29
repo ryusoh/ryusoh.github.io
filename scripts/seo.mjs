@@ -237,7 +237,7 @@ export function toAbsoluteSiteUrl(rawUrl, pageId = '') {
 /**
  * Extracts ordered gallery photograph metadata from rendered .post-content HTML.
  * @param {string} postContent
- * @returns {Array<{ src: string, absUrl: string, filename: string, alt: string, width: number, height: number, creditHandle: string | null }>}
+ * @returns {Array<{ src: string, absUrl: string, filename: string, thumbhash: string, alt: string, width: number, height: number, creditHandle: string | null }>}
  */
 export function extractGalleryImagesFromHtml(postContent) {
     const results = [];
@@ -268,6 +268,7 @@ export function extractGalleryImagesFromHtml(postContent) {
             src,
             absUrl: toAbsoluteSiteUrl(src),
             filename: path.basename(src),
+            thumbhash: imgTag.match(/\bdata-thumbhash="([^"]+)"/)?.[1] || '',
             alt: unescapeHtmlEntities(altMatch ? altMatch[1] : GENERIC_IMAGE_ALT)
                 .replace(/\s+/g, ' ')
                 .trim(),

@@ -391,28 +391,14 @@ describe('quantum_particles.js', () => {
         });
     });
 
-    describe('createParticleSystem', () => {
-        it('should create geometry and material properly', () => {
-            const qp = getQuantumParticles();
-            const mockTHREE = {
-                BufferGeometry: jest.fn().mockImplementation(() => ({
-                    computeBoundingSphere: jest.fn(),
-                    setAttribute: jest.fn(),
-                    computeBoundingSphere: jest.fn(),
-                })),
-                BufferAttribute: jest.fn(),
-                ShaderMaterial: jest.fn(),
-                Points: jest.fn().mockImplementation((geo, mat) => ({ geo, mat })),
-                Vector2: jest.fn(),
-                AdditiveBlending: 'additive',
-            };
-
-            const system = qp.createParticleSystem(mockTHREE, 100);
-            expect(system.particles).toBeDefined();
-            expect(mockTHREE.BufferGeometry).toHaveBeenCalled();
-            expect(mockTHREE.ShaderMaterial).toHaveBeenCalled();
-            expect(mockTHREE.Points).toHaveBeenCalled();
-        });
+    it('keeps the particle geometry and size distribution', () => {
+        const qp = getQuantumParticles();
+        const { positions, sizes } = qp.createParticleSystem(1400);
+        expect(positions).toHaveLength(4200);
+        expect(sizes).toHaveLength(1400);
+        expect(Math.min(...sizes)).toBeGreaterThanOrEqual(0.03999);
+        expect(Math.max(...sizes)).toBeLessThanOrEqual(0.20001);
+        expect(qp.createParticleSystem(100).sizes).toHaveLength(200);
     });
 
     describe('getForceMode Error Handling', () => {
@@ -445,107 +431,106 @@ describe('quantum_particles.js', () => {
         });
     });
 
-    describe('initParticles', () => {
-        it('should execute initParticles and catch dynamic import rejections in JSDOM', async () => {
-            const qp = getQuantumParticles();
-            const p = qp.initParticles('lite');
-            await expect(p).rejects.toThrow();
-        });
-    });
-    describe('initParticles', () => {
-        it('should execute initParticles and catch dynamic import rejections in JSDOM', async () => {
-            const qp = getQuantumParticles();
-            const p = qp.initParticles('lite');
-            await expect(p).rejects.toThrow();
-        });
-    });
-
-    describe('initParticles full coverage', () => {
-        let qp;
-        let mockTHREE;
-
+    describe('WebGL particles', () => {
         beforeEach(() => {
-            qp = getQuantumParticles();
-            mockTHREE = {
-                Scene: jest.fn().mockImplementation(() => ({
-                    add: jest.fn(),
-                })),
-                PerspectiveCamera: jest.fn().mockImplementation(() => ({
-                    position: { set: jest.fn(), x: 0, y: 0, z: 0 },
-                    lookAt: jest.fn(),
-                    updateProjectionMatrix: jest.fn(),
-                    aspect: 1,
-                })),
-                WebGLRenderer: jest.fn().mockImplementation(() => ({
-                    setPixelRatio: jest.fn(),
-                    setClearColor: jest.fn(),
-                    setSize: jest.fn(),
-                    render: jest.fn(),
-                    domElement: document.createElement('canvas'),
-                })),
-                BufferGeometry: jest.fn().mockImplementation(() => ({
-                    setAttribute: jest.fn(),
-                    computeBoundingSphere: jest.fn(),
-                })),
-                BufferAttribute: jest.fn(),
-                ShaderMaterial: jest.fn().mockImplementation(() => ({
-                    uniforms: {
-                        time: { value: 0 },
-                        pointer: {
-                            value: {
-                                clone: jest.fn().mockReturnValue({
-                                    set: jest.fn(),
-                                    x: 0.5,
-                                    y: 0.5,
-                                }),
-                                lerp: jest.fn(),
-                                copy: jest.fn(),
-                                x: 0.5,
-                                y: 0.5,
-                            },
-                        },
-                    },
-                })),
-                Points: jest.fn().mockImplementation(() => ({
-                    rotation: { y: 0, z: 0 },
-                    frustumCulled: false,
-                })),
-                Vector2: jest.fn().mockImplementation((x, y) => ({
-                    x,
-                    y,
-                    clone: jest.fn().mockReturnValue({ set: jest.fn(), x, y }),
-                    lerp: jest.fn(),
-                    copy: jest.fn(),
-                    set: jest.fn(),
-                })),
-                AdditiveBlending: 'additive',
+            // Tests call initParticles directly after setting up the context.
+            window.matchMedia.mockReturnValue({ matches: true });
+        });
+
+        afterEach(() => {
+            window.HTMLCanvasElement.prototype.getContext.mockReturnValue({});
+        });
+
+        function mockContext() {
+            return {
+                ARRAY_BUFFER: 1,
+                STATIC_DRAW: 2,
+                BLEND: 3,
+                SRC_ALPHA: 4,
+                ONE: 5,
+                POINTS: 0,
+                createShader: jest.fn(() => ({})),
+                shaderSource: jest.fn(),
+                compileShader: jest.fn(),
+                attachShader: jest.fn(),
+                deleteShader: jest.fn(),
+                createProgram: jest.fn(() => ({})),
+                linkProgram: jest.fn(),
+                getProgramParameter: jest.fn(() => true),
+                getProgramInfoLog: jest.fn(() => 'shader error'),
+                deleteProgram: jest.fn(),
+                useProgram: jest.fn(),
+                createBuffer: jest.fn(() => ({})),
+                bindBuffer: jest.fn(),
+                bufferData: jest.fn(),
+                getAttribLocation: jest.fn(),
+                vertexAttribPointer: jest.fn(),
+                enableVertexAttribArray: jest.fn(),
+                getUniformLocation: jest.fn((_, name) => name),
+                enable: jest.fn(),
+                blendFunc: jest.fn(),
+                viewport: jest.fn(),
+                clear: jest.fn(),
+                uniform1f: jest.fn(),
+                uniform2f: jest.fn(),
+                uniformMatrix4fv: jest.fn(),
+                drawArrays: jest.fn(),
             };
+        }
+
+        it('draws the same perspective, additive particles and pointer motion directly in WebGL', async () => {
+            const qp = getQuantumParticles();
+            const gl = mockContext();
+            window.HTMLCanvasElement.prototype.getContext.mockReturnValue(gl);
+            const frames = [];
+            jest.spyOn(window, 'requestAnimationFrame').mockImplementation((cb) => frames.push(cb));
+            window.devicePixelRatio = 3;
+            await qp.initParticles(null);
+            const canvas = document.querySelector('.ambient-quantum-canvas');
+            expect(canvas.getAttribute('aria-hidden')).toBe('true');
+            expect(gl.viewport).toHaveBeenCalledWith(0, 0, 2048, 1536);
+            expect(gl.blendFunc).toHaveBeenCalledWith(gl.SRC_ALPHA, gl.ONE);
+            frames.shift()(100);
+            expect(gl.drawArrays).toHaveBeenCalledWith(gl.POINTS, 0, 1400);
+            const projection = gl.uniformMatrix4fv.mock.calls.find(
+                ([name]) => name === 'projectionMatrix'
+            )[2];
+            expect(projection[5]).toBeCloseTo(1 / Math.tan(Math.PI / 9), 6);
+            expect(projection[0]).toBeCloseTo(projection[5] * 0.75, 6);
+            expect(projection[10]).toBeCloseTo(-120.1 / 119.9, 6);
+            const view = gl.uniformMatrix4fv.mock.calls.find(
+                ([name]) => name === 'modelViewMatrix'
+            )[2];
+            expect(view[14]).toBeCloseTo(-8.1, 3);
+            window.dispatchEvent(new MouseEvent('pointermove', { clientX: 1024, clientY: 0 }));
+            frames.shift()(200);
+            expect(gl.uniform2f.mock.calls.at(-1)[1]).toBeGreaterThan(0.5);
+            window.dispatchEvent(new Event('blur'));
+            window.innerWidth = 1200;
+            window.dispatchEvent(new Event('resize'));
+            frames.splice(0).forEach((cb) => cb(300));
+            expect(gl.viewport).toHaveBeenLastCalledWith(0, 0, 2400, 1536);
+            const lost = new Event('webglcontextlost', { cancelable: true });
+            canvas.dispatchEvent(lost);
+            expect(lost.defaultPrevented).toBe(true);
+            canvas.dispatchEvent(new Event('webglcontextrestored'));
+            expect(gl.linkProgram).toHaveBeenCalledTimes(2);
+            frames.shift()(400);
+            expect(gl.drawArrays).toHaveBeenLastCalledWith(gl.POINTS, 0, 1400);
+            canvas.remove();
         });
 
-        it('should execute setupRenderer correctly', () => {
-            const spy = jest.spyOn(document.body, 'appendChild').mockImplementation(() => {});
-            const renderer = qp.setupRenderer(mockTHREE);
-            expect(renderer).toBeDefined();
-            expect(spy).toHaveBeenCalled();
-            spy.mockRestore();
-        });
-
-        it('should execute pointer events manually to cover pointer Target updates', () => {
-            const target = { set: jest.fn() };
-            window.innerWidth = 1000;
-            window.innerHeight = 1000;
-            qp.updateCachedDimensions();
-
-            qp.updatePointerTarget({ clientX: 200, clientY: 200 }, target);
-            expect(target.set).toHaveBeenCalled();
-
-            qp.clamp(15, 0, 10);
-            qp.clamp(-5, 0, 10);
-        });
-
-        it('should return correct window dimensions', () => {
-            window.innerWidth = 800;
-            expect(qp.getWindowDim('innerWidth')).toBe(800);
+        it('leaves no broken canvas if the context or shaders fail', async () => {
+            const qp = getQuantumParticles();
+            const context = window.HTMLCanvasElement.prototype.getContext;
+            context.mockReturnValue(null);
+            await expect(qp.initParticles('lite')).rejects.toThrow('WebGL');
+            const gl = mockContext();
+            gl.getProgramParameter.mockReturnValue(false);
+            context.mockReturnValue(gl);
+            await expect(qp.initParticles('lite')).rejects.toThrow('shader error');
+            expect(gl.deleteProgram).toHaveBeenCalled();
+            expect(document.querySelector('.ambient-quantum-canvas')).toBeNull();
         });
     });
 
@@ -632,128 +617,6 @@ describe('quantum_particles.js extra coverage 2', () => {
             require('../../../js/ambient/quantum_particles.js');
             expect(window.__AmbientQuantumParticlesLoaded).toBe(true);
             delete window.__AmbientQuantumParticlesLoaded;
-        });
-    });
-});
-
-describe('initParticles complete execution block coverage', () => {
-    it('covers initParticles native execution with THREE mock', async () => {
-        jest.isolateModules(() => {
-            const mockTHREE = {
-                Scene: jest.fn().mockImplementation(() => ({
-                    add: jest.fn(),
-                })),
-                PerspectiveCamera: jest.fn().mockImplementation(() => ({
-                    position: { set: jest.fn(), x: 0, y: 0, z: 0 },
-                    lookAt: jest.fn(),
-                    updateProjectionMatrix: jest.fn(),
-                })),
-                WebGLRenderer: jest.fn().mockImplementation(() => ({
-                    setSize: jest.fn(),
-                    setPixelRatio: jest.fn(),
-                    setClearColor: jest.fn(),
-                    render: jest.fn(),
-                    domElement: document.createElement('canvas'),
-                })),
-                BufferGeometry: jest.fn().mockImplementation(() => ({
-                    setAttribute: jest.fn(),
-                    computeBoundingSphere: jest.fn(),
-                })),
-                Float32BufferAttribute: jest.fn(),
-                BufferAttribute: jest.fn(),
-                ShaderMaterial: jest.fn().mockImplementation(() => ({
-                    uniforms: {
-                        pointer: {
-                            value: {
-                                clone: () => ({
-                                    set: jest.fn(),
-                                    copy: jest.fn(),
-                                    lerp: jest.fn(),
-                                    x: 0.5,
-                                    y: 0.5,
-                                }),
-                            },
-                        },
-                        time: { value: 0 },
-                    },
-                })),
-                Points: jest.fn().mockImplementation(() => ({
-                    rotation: { y: 0, z: 0 },
-                })),
-                Vector2: jest.fn().mockImplementation(() => ({
-                    clone: jest.fn().mockReturnValue({
-                        set: jest.fn(),
-                        copy: jest.fn(),
-                        lerp: jest.fn(),
-                        x: 0.5,
-                        y: 0.5,
-                    }),
-                    set: jest.fn(),
-                })),
-                Color: jest.fn(),
-            };
-
-            // Using dynamic mocking mechanism to stub the module import
-            jest.mock('../../../js/vendor/three.module.min.js', () => mockTHREE, { virtual: true });
-
-            document.body.innerHTML = '';
-
-            // Allow pointermove events
-            window.innerWidth = 1200;
-            const originalCanvasGetContext = window.HTMLCanvasElement.prototype.getContext;
-            window.HTMLCanvasElement.prototype.getContext = jest.fn().mockReturnValue({});
-            window.WebGLRenderingContext = true;
-
-            const qp = require('../../../js/ambient/quantum_particles.js');
-            const initParticles = qp.initParticles;
-
-            let resizeCallback;
-            window.ResizeObserver = class {
-                constructor(cb) {
-                    resizeCallback = cb;
-                }
-                observe() {}
-            };
-
-            let rafCb;
-            const originalRaf = window.requestAnimationFrame;
-            window.requestAnimationFrame = jest.fn((cb) => {
-                rafCb = cb;
-                return 1;
-            });
-
-            // Call it
-            return initParticles('lite').then(() => {
-                // Event dispatchers for coverage
-                window.dispatchEvent(new Event('pointermove', { clientX: 100, clientY: 100 }));
-                window.dispatchEvent(new Event('pointerdown', { clientX: 100, clientY: 100 }));
-                window.dispatchEvent(new Event('pointerup', { clientX: 100, clientY: 100 }));
-                window.dispatchEvent(new Event('pointercancel', { clientX: 100, clientY: 100 }));
-                window.dispatchEvent(new Event('pointerleave', { clientX: 100, clientY: 100 }));
-                window.dispatchEvent(new Event('blur'));
-
-                window.dispatchEvent(new Event('resize'));
-                if (resizeCallback) {
-                    resizeCallback();
-                }
-
-                // Trigger render loop
-                if (rafCb) {
-                    rafCb(100);
-                } // Trigger resize rAF
-                if (rafCb) {
-                    rafCb(200);
-                } // Trigger render rAF
-                if (rafCb) {
-                    const renderCb = rafCb;
-                    renderCb(100);
-                    renderCb(200);
-                }
-
-                window.requestAnimationFrame = originalRaf;
-                window.HTMLCanvasElement.prototype.getContext = originalCanvasGetContext;
-                delete window.ResizeObserver;
-            });
         });
     });
 });

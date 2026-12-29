@@ -2,6 +2,7 @@ import fs from 'fs';
 import path from 'path';
 import { execFileSync } from 'child_process';
 import sharp from 'sharp';
+import { GALLERY_SIZES as SIZES_ATTR } from './sync-pages.mjs';
 
 function sanitizeImageMetadata(filePath) {
     if (!fs.existsSync(filePath)) return false;
@@ -42,7 +43,24 @@ function getProjectPages() {
 }
 
 const pages = getProjectPages();
-const SIZES_ATTR = '(max-width: 480px) 100vw, (max-width: 768px) 90vw, 900px';
+
+async function buildHomeBackgrounds() {
+    const base = path.join('assets', 'img', 'desktop_background');
+    const image = sharp(base + '.jpg');
+    await image
+        .clone()
+        .resize({ width: 1440, withoutEnlargement: true })
+        .avif({ quality: 66, effort: 7, chromaSubsampling: '4:2:0' })
+        .toFile(base + '-1440.avif');
+
+    // For a 1:2 viewport or narrower, keep the full height and round the visible width up to an even pixel count.
+    const { height } = await image.metadata();
+    const width = 2 * Math.ceil(height / 4);
+    await image
+        .resize({ width, height, fit: 'cover', position: 'centre' })
+        .avif({ quality: 68, effort: 6, chromaSubsampling: '4:2:0' })
+        .toFile(base + '-portrait.avif');
+}
 
 async function processImages() {
     let totalOriginalBytes = 0;
@@ -182,7 +200,8 @@ async function processImages() {
     }
 }
 
-processImages().catch((err) => {
+const build = process.argv.includes('--home') ? buildHomeBackgrounds : processImages;
+build().catch((err) => {
     console.error(err);
     process.exit(1);
 });

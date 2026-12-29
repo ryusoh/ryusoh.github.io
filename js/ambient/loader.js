@@ -28,27 +28,18 @@
         return prefersReduced || window.innerWidth < 1024 || !window.CDNLoader;
     }
 
-    function loadLegacyAmbient() {
-        if (!window.CDNLoader) {
-            return Promise.resolve();
+    async function loadLegacyAmbient() {
+        const loader = window.CDNLoader;
+        if (!loader) {
+            return;
         }
-        return window.CDNLoader.loadScriptSequential(['/js/vendor/sketch.js'])
-            .then(function () {
-                if (!window.CDNLoader) {
-                    return Promise.resolve();
-                }
-                return window.CDNLoader.loadScriptSequential(['/js/ambient/config/default.js'], {
-                    defer: true,
-                });
-            })
-            .then(function () {
-                if (!window.CDNLoader) {
-                    return Promise.resolve();
-                }
-                return window.CDNLoader.loadScriptSequential(['/js/ambient/ambient.js'], {
-                    defer: true,
-                });
-            });
+        // Dynamic scripts with async=false download together and run in document order.
+        const files = [
+            '/js/vendor/sketch.js',
+            '/js/ambient/config/default.js',
+            '/js/ambient/ambient.js',
+        ];
+        await Promise.all(files.map((src) => loader.loadScriptSequential([src], { async: false })));
     }
 
     /**
@@ -101,52 +92,37 @@
             return;
         }
 
-        const body = document.body;
-        const pageType = body ? body.getAttribute('data-page-type') : null;
-        const useQuantum = pageType === 'home';
-        const useLegacy = pageType === 'home';
-
-        if (!useQuantum && !useLegacy) {
-            exportTesting({ shouldSkipLoader, loadLegacyAmbient });
-            return;
+        const loader = window.CDNLoader;
+        if (document.body?.getAttribute('data-page-type') === 'home' && loader) {
+            Promise.all([
+                loader.loadCssWithFallback(['/css/ambient/ambient.css']),
+                loader.loadScriptSequential(['/js/ambient/quantum_particles.js'], { defer: true }),
+                loadLegacyAmbient(),
+            ]).catch(handleAsyncError);
         }
-
-        if (!window.CDNLoader) {
-            return;
-        }
-        window.CDNLoader.loadCssWithFallback(['/css/ambient/ambient.css'])
-            .then(function () {
-                const promises = [];
-                if (useQuantum && window.CDNLoader) {
-                    promises.push(
-                        window.CDNLoader.loadScriptSequential(
-                            ['/js/ambient/quantum_particles.js'],
-                            {
-                                defer: true,
-                            }
-                        )
-                    );
-                }
-                if (useLegacy) {
-                    promises.push(loadLegacyAmbient());
-                }
-                return Promise.all(promises);
-            })
-            .catch(handleAsyncError);
 
         exportTesting({ shouldSkipLoader, loadLegacyAmbient });
     }
 
-    try {
-        init();
-    } catch (e) {
-        if (
-            typeof window !== 'undefined' &&
-            window.console &&
-            typeof window.console.error === 'function'
-        ) {
-            window.console.error('Ambient sync error:', e);
+    function start() {
+        try {
+            init();
+        } catch (e) {
+            if (
+                typeof window !== 'undefined' &&
+                window.console &&
+                typeof window.console.error === 'function'
+            ) {
+                window.console.error('Ambient sync error:', e);
+            }
+            handleSyncError(e);
         }
-        handleSyncError(e);
+    }
+
+    // Let the background photograph finish before starting the canvas and WebGL layers.
+    if (typeof document !== 'undefined' && document.readyState !== 'complete') {
+        window.addEventListener('load', start, { once: true });
+    } else {
+        start();
     }
 })();
