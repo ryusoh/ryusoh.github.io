@@ -133,7 +133,7 @@ components:
 
 This repository (`ryusoh.github.io` / `lyeutsaon.com`) is a static, vanilla-JS/CSS street photography portfolio served by GitHub Pages (no framework, no bundler, plain `<script>` tags). It ships three visual surfaces:
 
-- **`/` (`index.html`, `css/main_style.css`):** Full-viewport photographic backdrop (`#mimida` with AVIF/WebP/JPEG `image-set()` and ThumbHash blur-up), hover-revealed left-rail navigation dock (`#cont`), desktop hover thumbnail carousel (`#hover-carousel`), top-right floating social dock, and desktop ambient canvas.
+- **`/` (`index.html`, `css/main_style.css`):** Full-viewport photographic backdrop (`#mimida` with responsive AVIF/WebP/JPEG `<picture>` sources), hover-revealed left-rail navigation dock (`#cont`), desktop hover thumbnail carousel (`#hover-carousel`), top-right floating social dock, and desktop ambient canvas.
 - **`/p1/`–`/p6/` (`scripts/templates/portfolio-shell.html`, `css/style.css`, `css/header.css`):** Single-column `750px` photography galleries with centralized vertical spacing (`--gallery-block-gap`), responsive `<picture>` stacks, frosted `.photo-credit` badges, blockquotes, Lenis smooth scroll, and scroll-reveal footer.
 - **`/about/` (`about/index.html`, `css/style.css`, `css/header.css`, `css/about.css`):** `720px` editorial colophon with uppercase section labels, hairline-separated series index, and underlined links.
 

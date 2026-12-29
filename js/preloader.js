@@ -3,6 +3,41 @@
  * Preloads images from other portfolio pages to improve navigation experience
  */
 (function () {
+    function schedulePreviews() {
+        if (
+            document.body?.dataset.pageType !== 'home' ||
+            window.matchMedia?.('(hover: none), (max-width: 449px)').matches
+        ) {
+            return;
+        }
+        const dock = document.getElementById('cont');
+        const start = () => {
+            window.removeEventListener('load', start);
+            dock?.removeEventListener('pointerenter', start);
+            dock?.removeEventListener('focusin', start);
+            if (document.querySelector('script[src$="/hover-preview.js"]')) {
+                return;
+            }
+            for (const src of [
+                '/js/vendor/thumbhash.js',
+                '/js/thumbhash-init.js',
+                '/js/hover-preview.js',
+            ]) {
+                const script = document.createElement('script');
+                script.src = src;
+                script.async = false;
+                document.head.appendChild(script);
+            }
+        };
+        if (document.readyState === 'complete') {
+            start();
+        } else {
+            window.addEventListener('load', start);
+            dock?.addEventListener('pointerenter', start);
+            dock?.addEventListener('focusin', start);
+        }
+    }
+
     class AssetPreloader {
         constructor() {
             // Define the image directories that need preloading
@@ -163,50 +198,15 @@
         }
 
         /**
-         * Preload assets for specific pages
-         * @param {string[]} pageKeys - Array of page keys to preload assets for (e.g., ['p2', 'p3'])
-         */
-        /**
-         * Preload assets for specific pages
-         * @param {string[]} pageKeys - Array of page keys to preload assets for (e.g., ['p2', 'p3', 'p4', 'p5'])
+         * @param {string[]} pageKeys
          */
         preloadAssets(pageKeys) {
-            /**
-             * Bolt Optimization:
-             * - What: Interleave image preloading round-robin across target pages and batch DOM inserts.
-             * - Why: Appending nodes one by one to `document.head` inside a loop triggers multiple DOM mutations.
-             *   Interleaving ensures that the hero / first images of EVERY portfolio page are preloaded first,
-             *   preventing network bandwidth starvation for later pages.
-             */
-            const fragment = document.createDocumentFragment();
-            const pageImageSets = [];
-            for (let i = 0; i < pageKeys.length; i++) {
-                const key = pageKeys[i];
-                if (this.assetSets[key] && this.assetSets[key].length > 0) {
-                    pageImageSets.push(this.assetSets[key].slice(0, 1));
+            for (const key of pageKeys) {
+                const hero = this.assetSets[key]?.[0];
+                if (hero) {
+                    this.preloadImage(hero);
                 }
             }
-
-            let maxLen = 0;
-            for (let i = 0; i < pageImageSets.length; i++) {
-                if (pageImageSets[i].length > maxLen) {
-                    maxLen = pageImageSets[i].length;
-                }
-            }
-
-            for (let round = 0; round < maxLen; round++) {
-                for (let i = 0; i < pageImageSets.length; i++) {
-                    const imgSet = pageImageSets[i];
-                    if (round < imgSet.length) {
-                        const imgSrc = imgSet[round];
-                        const link = this.createPreloadLink(imgSrc);
-                        fragment.appendChild(link);
-                    }
-                }
-            }
-
-            // Append all links to head in a single operation
-            document.head.appendChild(fragment);
         }
 
         /**
@@ -218,6 +218,7 @@
             const link = document.createElement('link');
             link.rel = 'preload';
             link.as = 'image';
+            link.fetchPriority = 'low';
             if (typeof imgSrc === 'string' && /\/assets\/img\/p\d+\//i.test(imgSrc)) {
                 const base = imgSrc.replace(/\.(jpe?g|png|webp|avif)$/i, '');
                 link.type = 'image/avif';
@@ -225,10 +226,7 @@
                     'imagesrcset',
                     `${base}-768.avif 768w, ${base}-1200.avif 1200w, ${base}.avif 2048w`
                 );
-                link.setAttribute(
-                    'imagesizes',
-                    '(max-width: 480px) 100vw, (max-width: 768px) 90vw, 900px'
-                );
+                link.setAttribute('imagesizes', '(max-width: 750px) calc(100vw - 40px), 710px');
                 link.href = `${base}-768.avif`;
             } else {
                 link.href = imgSrc;
@@ -275,43 +273,38 @@
             return !['slow-2g', '2g', '3g'].includes(connection.effectiveType ?? '');
         }
 
-        /**
-         * Preload assets for other pages based on current page
-         */
-        preloadForCurrentPage() {
-            if (!this.shouldPreload()) {
+        init() {
+            schedulePreviews();
+            if (!('serviceWorker' in navigator)) {
                 return;
             }
+
             const currentPage = this.getCurrentPageKey();
-            const allPages = Object.keys(this.assetSets);
+            const requested = new Set();
+            const links = document.querySelectorAll('a[data-destination="project"][href]');
+            for (const link of links) {
+                const anchor = /** @type {HTMLAnchorElement} */ (link);
+                const key = anchor.pathname
+                    .match(/^\/(p\d+)(?:\/(?:index\.html)?)?$/i)?.[1]
+                    .toLowerCase();
+                if (
+                    anchor.origin !== window.location.origin ||
+                    !key ||
+                    key === currentPage ||
+                    !this.assetSets[key]
+                ) {
+                    continue;
+                }
 
-            if (currentPage === 'main' || !this.assetSets[currentPage]) {
-                this.preloadAssets(allPages);
-            } else {
-                this.preloadAssets(allPages.filter((p) => p !== currentPage));
-            }
-        }
-
-        /**
-         * Initialize the preloader
-         */
-        init() {
-            if ('serviceWorker' in navigator) {
-                // Wait for content to load, then preload other page assets
-                window.addEventListener('load', () => {
-                    /**
-                     * Bolt Optimization:
-                     * - What: Defer `preloadForCurrentPage` using `requestIdleCallback` (with a setTimeout fallback).
-                     * - Why: Preloading non-critical assets (images for other pages) immediately on `load` can block the main thread and delay Time to Interactive (TTI), especially on low-end devices.
-                     * - Impact: Measurably improves TTI and reduces main-thread contention by scheduling the background preloading work during idle browser time.
-                     */
-                    const preloadWork = () => this.preloadForCurrentPage();
-                    if (typeof window.requestIdleCallback === 'function') {
-                        window.requestIdleCallback(preloadWork);
-                    } else {
-                        window.setTimeout(preloadWork, 1000);
+                const preload = () => {
+                    if (!requested.has(key) && this.shouldPreload()) {
+                        requested.add(key);
+                        this.preloadAssets([key]);
                     }
-                });
+                };
+                link.addEventListener('mouseenter', preload);
+                link.addEventListener('focus', preload);
+                link.addEventListener('pointerdown', preload);
             }
         }
     }

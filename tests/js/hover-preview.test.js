@@ -139,16 +139,109 @@ describe('js/hover-preview.js', () => {
         expect(data.title).toContain('I Tear Up the Bay');
     });
 
-    test('fetchProjectImages caches responses to avoid duplicate network calls', async () => {
-        const { fetchProjectImages } = require('../../js/hover-preview.js');
-        mockFetch.mockClear();
-        await fetchProjectImages('./p1/');
-        await fetchProjectImages('./p1/');
-        expect(mockFetch).toHaveBeenCalledTimes(0); // already cached
+    test.each(['mouseenter', 'focus'])(
+        'waits for %s and shares in-flight and cached previews',
+        async (event) => {
+            document.body.innerHTML = `
+                <div class="portfolio-link">
+                    <a href="/p99/">Test</a>
+                    <a href="/p98/">Another project</a>
+                </div>`;
+            mockFetch.mockResolvedValueOnce({
+                ok: true,
+                text: async () => '<article><img src="/assets/img/p99/test1.jpg"></article>',
+            });
+            const { fetchProjectImages } = require('../../js/hover-preview.js');
+            expect(mockFetch).not.toHaveBeenCalled();
+            const link = document.querySelector('a');
+            link.dispatchEvent(new Event(event));
+            expect(mockFetch).toHaveBeenCalledTimes(1);
+            expect(mockFetch.mock.calls[0][0]).toBe('/p99/');
+            await fetchProjectImages('/p99/');
+            const img = document.querySelector('#hover-carousel img');
+            expect(img.getAttribute('src')).toBe('/assets/img/p99/test1-768.webp');
+            await fetchProjectImages('/p99/');
+            expect(mockFetch).toHaveBeenCalledTimes(1);
+        }
+    );
 
-        await fetchProjectImages('./p2/');
-        await fetchProjectImages('./p2/');
-        expect(mockFetch).toHaveBeenCalledTimes(0); // already cached from prefetch
+    test('handles keyboard focus that arrived while the preview script was loading', () => {
+        document.body.innerHTML = '<div class="portfolio-link"><a href="/p99/">Test</a></div>';
+        const link = document.querySelector('a');
+        link.dataset.preview = JSON.stringify([['/assets/img/p99/test1.jpg', '']]);
+        link.focus();
+        require('../../js/hover-preview.js');
+        expect(document.querySelector('#hover-carousel img')?.getAttribute('src')).toBe(
+            '/assets/img/p99/test1-768.webp'
+        );
+        expect(mockFetch).not.toHaveBeenCalled();
+    });
+
+    test('uses the inline preview immediately and only loads thumbnails near the carousel', () => {
+        const observe = jest.fn();
+        const unobserve = jest.fn();
+        const disconnect = jest.fn();
+        let onIntersection;
+        const originalObserver = window.IntersectionObserver;
+        window.IntersectionObserver = jest.fn((callback) => {
+            onIntersection = callback;
+            return { observe, unobserve, disconnect };
+        });
+        try {
+            document.body.innerHTML = '<div class="portfolio-link"><a href="./p99/">Test</a></div>';
+            const link = document.querySelector('a');
+            const hash = '1QcSHQRnh493V4dIh4eXh1UB';
+            link.dataset.preview = JSON.stringify([
+                ['/assets/img/p99/test1.jpg', hash],
+                ['/assets/img/p99/test2.jpg', ''],
+                ['/assets/img/p99/test3.jpg', hash],
+            ]);
+            require('../../js/hover-preview.js');
+            expect(document.querySelector('#hover-carousel img')).toBeNull();
+            link.focus();
+            expect(mockFetch).not.toHaveBeenCalled();
+            const images = document.querySelectorAll('#hover-carousel img');
+            expect(images).toHaveLength(6);
+            expect(images[0].getAttribute('src')).toBe('/assets/img/p99/test1-768.webp');
+            expect(images[0].dataset.thumbhash).toBe(hash);
+            const offscreen = images[4];
+            expect(observe).toHaveBeenCalledWith(offscreen);
+            expect(offscreen.getAttribute('fetchpriority')).toBe('low');
+            expect(images[5].hasAttribute('data-thumbhash')).toBe(false);
+            onIntersection([{ target: offscreen, isIntersecting: false }]);
+            expect(offscreen.hasAttribute('src')).toBe(false);
+            onIntersection([{ target: offscreen, isIntersecting: true }]);
+            expect(offscreen.getAttribute('src')).toBe('/assets/img/p99/test2-768.webp');
+            expect(unobserve).toHaveBeenCalledWith(offscreen);
+            onIntersection([{ target: images[5], isIntersecting: true }]);
+            expect(images[5].dataset.thumbhash).toBe(hash);
+            link.blur();
+            jest.advanceTimersByTime(250);
+            expect(disconnect).toHaveBeenCalled();
+        } finally {
+            window.IntersectionObserver = originalObserver;
+        }
+    });
+
+    test('a late fallback response cannot replace the active inline preview', async () => {
+        document.body.innerHTML = `
+            <div class="portfolio-link">
+                <a href="/p98/" data-preview="broken">Fallback</a>
+                <a href="/p99/" data-preview='[["/assets/img/p99/test1.jpg",""]]'>Test</a>
+            </div>`;
+        mockFetch.mockResolvedValueOnce({
+            ok: true,
+            text: async () => '<article><img src="/assets/img/p98/other.jpg"></article>',
+        });
+        const { fetchProjectImages } = require('../../js/hover-preview.js');
+        const [fallback, current] = document.querySelectorAll('a');
+        current.focus();
+        fallback.focus();
+        expect(document.querySelector('#hover-carousel a')).toBeNull();
+        current.focus();
+        await fetchProjectImages('/p98/');
+        expect(mockFetch).toHaveBeenCalledTimes(1);
+        expect(document.querySelector('#hover-carousel a').getAttribute('href')).toBe('/p99/');
     });
 
     test('fetchProjectImages handles fetch failure gracefully', async () => {

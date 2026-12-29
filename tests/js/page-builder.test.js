@@ -209,11 +209,20 @@ test_sample.jpg | by @test.photographer
             );
             expect(html).toContain(`href="/${testPageId}/"`);
             expect(html).toContain('aria-current="page"');
+            const page = new window.DOMParser().parseFromString(html, 'text/html');
+            const hero = page.querySelector('link[rel="preload"][as="image"]');
+            const sizes = '(max-width: 750px) calc(100vw - 40px), 710px';
+            expect(hero.getAttribute('imagesizes')).toBe(sizes);
+            const sources = page.querySelectorAll('article picture source');
+            expect(sources).toHaveLength(2);
+            for (const source of sources) {
+                expect(source.sizes).toBe(sizes);
+            }
 
             // Unit verify buildNavRows generates correct table navigation markup via node subprocess
             const nodeCode = `
                 import { buildNavRows } from './scripts/sync-pages.mjs';
-                const res = buildNavRows(null, ['p1', 'p2', '${testPageId}'], true);
+                const res = buildNavRows(null, ['${testPageId}'], true);
                 console.log(res);
             `;
             const updatedNavHtml = execFileSync('node', ['--input-type=module', '-e', nodeCode], {
@@ -222,6 +231,15 @@ test_sample.jpg | by @test.photographer
             });
             expect(updatedNavHtml).toContain(`href="./${testPageId}/"`);
             expect(updatedNavHtml).toContain('Synthetic Test Project');
+            const nav = document.createElement('tbody');
+            nav.innerHTML = updatedNavHtml;
+            expect(JSON.parse(nav.querySelector('a').dataset.preview)).toEqual([
+                [
+                    '/assets/img/p98/test_sample.jpg',
+                    page.querySelector('picture img').dataset.thumbhash,
+                ],
+            ]);
+            expect(page.querySelector('a[data-preview]')).toBeNull();
         });
     });
 

@@ -42,8 +42,8 @@
                 if (attrs && attrs.defer) {
                     s.defer = true;
                 }
-                if (attrs && attrs.async) {
-                    s.async = true;
+                if (attrs && typeof attrs.async === 'boolean') {
+                    s.async = attrs.async;
                 }
                 s.onload = function () {
                     resolve();

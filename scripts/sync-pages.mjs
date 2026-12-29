@@ -29,6 +29,9 @@ const __dirname = path.dirname(__filename);
 const ROOT_DIR = path.resolve(__dirname, '..');
 const TEMPLATE_PATH = path.join(ROOT_DIR, 'scripts', 'templates', 'portfolio-shell.html');
 
+// .container-narrow is a 750px border box with 20px padding on each side.
+export const GALLERY_SIZES = '(max-width: 750px) calc(100vw - 40px), 710px';
+
 const BASE_KEYWORDS = [
     'Zhuang Liu',
     'Zhuang Liu photographer',
@@ -162,6 +165,15 @@ export function getNavLabel(page, rawTitle) {
     return rawTitle || page.toUpperCase();
 }
 
+// The homepage carousel needs just the ordered paths and blur placeholders.
+function previewAttribute(page) {
+    const htmlPath = path.join(ROOT_DIR, page, 'index.html');
+    if (!fs.existsSync(htmlPath)) return '';
+    const images = extractGalleryImagesFromHtml(fs.readFileSync(htmlPath, 'utf8'));
+    const preview = images.map(({ src, thumbhash }) => [src, thumbhash]);
+    return preview.length ? ` data-preview="${escapeHtmlAttr(JSON.stringify(preview))}"` : '';
+}
+
 /**
  * Builds the <table id="nav"> tbody content for a given active page.
  * @param {string | null} activePage e.g. 'p1', or null for index.html / about
@@ -180,7 +192,7 @@ export function buildNavRows(activePage, pages, isRoot = false) {
 
             return `                            <tr>
                                 <td class="portfolio-link">
-                                    <a href="${href}"${currentAttr} data-page-transition data-destination="project"
+                                    <a href="${href}"${currentAttr} data-page-transition data-destination="project"${isRoot ? previewAttribute(p) : ''}
                                         >${label}</a
                                     >
                                 </td>
@@ -271,7 +283,10 @@ export function parseExistingPage(page) {
         /<div class="container-narrow post-content">\s*([\s\S]*?)\s*<\/div>\s*<div class="project-footer">/
     );
     const rawPostContent = contentMatch ? contentMatch[1].trim() : '';
-    const postContent = hydratePostContentSeo(rawPostContent, commentaryMap);
+    const postContent = hydratePostContentSeo(rawPostContent, commentaryMap).replace(
+        /(<source\s+type="image\/(?:avif|webp)"[^>]*\ssizes=)"[^"]*"/gi,
+        `$1"${GALLERY_SIZES}"`
+    );
     const images = extractGalleryImagesFromHtml(postContent);
 
     const ogImgMatch = html.match(/<meta\s+property="og:image"\s+content="([^"]*?)"\s*\/?>/s);
@@ -313,7 +328,9 @@ export function parseExistingPage(page) {
         /<link\s+rel="preload"\s+as="image"[^>]*type="image\/avif"[^>]*\/?>/i
     );
     if (heroMatch) {
-        heroPreload = heroMatch[0].trim();
+        heroPreload = heroMatch[0]
+            .trim()
+            .replace(/imagesizes="[^"]*"/, `imagesizes="${GALLERY_SIZES}"`);
     } else if (images.length > 0) {
         const fullSrc = images[0].src;
         const baseName = path.basename(fullSrc, path.extname(fullSrc));
@@ -323,7 +340,7 @@ export function parseExistingPage(page) {
             type="image/avif"
             href="/assets/img/${page}/${baseName}-768.avif"
             imagesrcset="/assets/img/${page}/${baseName}-768.avif 768w, /assets/img/${page}/${baseName}-1200.avif 1200w, /assets/img/${page}/${baseName}.avif 2048w"
-            imagesizes="(max-width: 480px) 100vw, (max-width: 768px) 90vw, 900px"
+            imagesizes="${GALLERY_SIZES}"
             fetchpriority="high"
         />`;
     }

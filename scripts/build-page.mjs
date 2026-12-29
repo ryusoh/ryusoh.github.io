@@ -9,6 +9,7 @@ import { load as yamlLoad } from 'js-yaml';
 import { rgbaToThumbHash, thumbHashToDataURL } from 'thumbhash';
 import prettier from 'prettier';
 import {
+    GALLERY_SIZES,
     getProjectPages,
     getProjectTitle,
     getNavLabel,
@@ -35,7 +36,6 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const ROOT_DIR = path.resolve(__dirname, '..');
 const TEMPLATE_PATH = path.join(ROOT_DIR, 'scripts', 'templates', 'portfolio-shell.html');
-const SIZES_ATTR = '(max-width: 480px) 100vw, (max-width: 768px) 90vw, 900px';
 /* OSS image mirror for mainland-China fallback; see docs/china-image-mirror-plan.md */
 const MIRROR_ORIGIN = 'https://lyeutsaon-mirror.oss-cn-hangzhou.aliyuncs.com';
 
@@ -207,12 +207,12 @@ export function buildPictureElement(pageId, filename, altText, meta, isFirst, cr
             <source
                 type="image/avif"
                 srcset="${avifSrcset}"
-                sizes="${SIZES_ATTR}"
+                sizes="${GALLERY_SIZES}"
             />
             <source
                 type="image/webp"
                 srcset="${webpSrcset}"
-                sizes="${SIZES_ATTR}"
+                sizes="${GALLERY_SIZES}"
             />
             <img
                 data-thumbhash="${meta.hashBase64}"${mirrorFallback}
@@ -233,12 +233,12 @@ export function buildPictureElement(pageId, filename, altText, meta, isFirst, cr
         <source
             type="image/avif"
             srcset="${avifSrcset}"
-            sizes="${SIZES_ATTR}"
+            sizes="${GALLERY_SIZES}"
         />
         <source
             type="image/webp"
             srcset="${webpSrcset}"
-            sizes="${SIZES_ATTR}"
+            sizes="${GALLERY_SIZES}"
         />
         <img
             data-thumbhash="${meta.hashBase64}"${mirrorFallback}
@@ -540,7 +540,7 @@ export async function buildPage(pageId, options = {}) {
             type="image/avif"
             href="/assets/img/${cleanId}/${heroMeta.baseName}-768.avif"
             imagesrcset="/assets/img/${cleanId}/${heroMeta.baseName}-768.avif 768w, /assets/img/${cleanId}/${heroMeta.baseName}-1200.avif 1200w, /assets/img/${cleanId}/${heroMeta.baseName}.avif 2048w"
-            imagesizes="${SIZES_ATTR}"
+            imagesizes="${GALLERY_SIZES}"
             fetchpriority="high"
         />`
         : '';

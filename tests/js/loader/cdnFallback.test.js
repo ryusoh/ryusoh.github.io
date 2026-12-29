@@ -286,7 +286,7 @@ describe('CDNLoader', () => {
             createdElements[0].onload();
             await promise;
             expect(createdElements[0].defer).toBeFalsy();
-            expect(createdElements[0].async).toBeFalsy();
+            expect(createdElements[0].async).toBe(false);
         });
 
         it('loadScriptSequential with no attrs resolves', async () => {

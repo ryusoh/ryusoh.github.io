@@ -151,7 +151,7 @@
 
     /**
      * @param {PointerEvent|MouseEvent} event
-     * @param {import("../vendor/three.module.min.js").Vector2} target
+     * @param {{ set: (x: number, y: number) => void }} target
      */
     function updatePointerTarget(event, target) {
         const px = clamp(event.clientX / cachedWidth, 0, 1);
@@ -160,10 +160,9 @@
     }
 
     /**
-     * @param {typeof import("../vendor/three.module.min.js")} THREE
      * @param {number} [count]
      */
-    function createParticleSystem(THREE, count) {
+    function createParticleSystem(count) {
         const particleCount = Math.max(200, count || PARTICLE_COUNT);
         const positions = new Float32Array(particleCount * 3);
         const sizes = new Float32Array(particleCount);
@@ -178,72 +177,142 @@
             sizes[i] = 0.04 + Math.random() * 0.16;
         }
 
-        const geometry = new THREE.BufferGeometry();
-        geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-        geometry.setAttribute('aSize', new THREE.BufferAttribute(sizes, 1));
-        geometry.computeBoundingSphere();
+        return { positions, sizes };
+    }
 
-        const material = new THREE.ShaderMaterial({
-            uniforms: {
-                time: { value: 0 },
-                pointer: { value: new THREE.Vector2(0.5, 0.5) },
-            },
-            vertexShader: `
-                precision highp float;
-                uniform float time;
-                uniform vec2 pointer;
-                attribute float aSize;
-                varying float vAlpha;
-                void main() {
-                    vec3 transformed = position;
-                    transformed.xz += normalize(position.xz + 0.001) * sin(time * 0.12 + length(position.xz) * 0.35) * 0.18;
-                    transformed.y += sin(time * 0.18 + pointer.y * 5.0 + position.y * 0.12) * 0.24;
-                    vAlpha = 0.35 + 0.45 * abs(sin(time * 0.6 + dot(position.xy, vec2(0.17, 0.13))));
-                    vec4 mvPosition = modelViewMatrix * vec4(transformed, 1.0);
-                    gl_Position = projectionMatrix * mvPosition;
-                    gl_PointSize = aSize * 420.0 / -mvPosition.z;
-                }
-            `,
-            fragmentShader: `
-                precision highp float;
-                varying float vAlpha;
-                void main() {
-                    float dist = length(gl_PointCoord - 0.5);
-                    float alpha = smoothstep(0.5, 0.0, dist) * vAlpha;
-                    gl_FragColor = vec4(vec3(1.0), alpha);
-                }
-            `,
-            transparent: true,
-            depthWrite: false,
-            blending: THREE.AdditiveBlending,
-        });
+    const vertexShader = `
+        precision highp float;
+        attribute vec3 position;
+        uniform mat4 modelViewMatrix;
+        uniform mat4 projectionMatrix;
+        uniform float time;
+        uniform vec2 pointer;
+        attribute float aSize;
+        varying float vAlpha;
+        void main() {
+            vec3 transformed = position;
+            transformed.xz += normalize(position.xz + 0.001) * sin(time * 0.12 + length(position.xz) * 0.35) * 0.18;
+            transformed.y += sin(time * 0.18 + pointer.y * 5.0 + position.y * 0.12) * 0.24;
+            vAlpha = 0.35 + 0.45 * abs(sin(time * 0.6 + dot(position.xy, vec2(0.17, 0.13))));
+            vec4 mvPosition = modelViewMatrix * vec4(transformed, 1.0);
+            gl_Position = projectionMatrix * mvPosition;
+            gl_PointSize = aSize * 420.0 / -mvPosition.z;
+        }
+    `;
+    const fragmentShader = `
+        precision highp float;
+        varying float vAlpha;
+        void main() {
+            float dist = length(gl_PointCoord - 0.5);
+            float alpha = smoothstep(0.5, 0.0, dist) * vAlpha;
+            gl_FragColor = vec4(vec3(1.0), alpha);
+        }
+    `;
 
-        const particles = new THREE.Points(geometry, material);
-        particles.frustumCulled = false;
-        return { particles, material };
+    /**
+     * @param {WebGLRenderingContext} gl
+     * @param {ReturnType<typeof createParticleSystem>} data
+     */
+    function setupRenderer(gl, data) {
+        const program = gl.createProgram();
+        if (!program) {
+            throw new Error('WebGL program allocation failed');
+        }
+
+        /** @param {number} type @param {string} source */
+        function attach(type, source) {
+            const shader = gl.createShader(type);
+            if (!shader) {
+                throw new Error('WebGL shader allocation failed');
+            }
+            gl.shaderSource(shader, source);
+            gl.compileShader(shader);
+            gl.attachShader(program, shader);
+            gl.deleteShader(shader);
+        }
+
+        attach(gl.VERTEX_SHADER, vertexShader);
+        attach(gl.FRAGMENT_SHADER, fragmentShader);
+        gl.linkProgram(program);
+        if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+            const message = gl.getProgramInfoLog(program);
+            gl.deleteProgram(program);
+            throw new Error(message || 'WebGL shader link failed');
+        }
+        gl.useProgram(program);
+
+        /** @param {string} name @param {Float32Array} values @param {number} size */
+        function attribute(name, values, size) {
+            const location = gl.getAttribLocation(program, name);
+            const buffer = gl.createBuffer();
+            if (!buffer) {
+                throw new Error('WebGL buffer allocation failed');
+            }
+            gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+            gl.bufferData(gl.ARRAY_BUFFER, values, gl.STATIC_DRAW);
+            gl.enableVertexAttribArray(location);
+            gl.vertexAttribPointer(location, size, gl.FLOAT, false, 0, 0);
+        }
+
+        attribute('position', data.positions, 3);
+        attribute('aSize', data.sizes, 1);
+        gl.enable(gl.BLEND);
+        gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
+        return {
+            time: gl.getUniformLocation(program, 'time'),
+            pointer: gl.getUniformLocation(program, 'pointer'),
+            view: gl.getUniformLocation(program, 'modelViewMatrix'),
+            projection: gl.getUniformLocation(program, 'projectionMatrix'),
+        };
+    }
+
+    /** @param {number} aspect */
+    function perspective(aspect) {
+        const near = 0.1;
+        const far = 120;
+        const f = 1 / Math.tan((40 * Math.PI) / 360);
+        // prettier-ignore
+        return new Float32Array([
+            f / aspect, 0, 0, 0,
+            0, f, 0, 0,
+            0, 0, (far + near) / (near - far), -1,
+            0, 0, 2 * far * near / (near - far), 0,
+        ]);
     }
 
     /**
-     * @param {typeof import("../vendor/three.module.min.js")} THREE
+     * The camera always looks at the origin with world Y up. Its yaw and
+     * the particle field's Y rotation therefore combine into one angle.
+     * @param {Float32Array} matrix
+     * @param {number} x
+     * @param {number} y
+     * @param {number} z
+     * @param {number} rotationY
+     * @param {number} rotationZ
      */
-    function setupRenderer(THREE) {
-        const renderer = new THREE.WebGLRenderer({
-            antialias: true,
-            alpha: true,
-        });
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-        renderer.setClearColor(0x000000, 0);
-        renderer.domElement.classList.add('ambient-canvas', 'ambient-quantum-canvas');
-        renderer.domElement.setAttribute('aria-hidden', 'true');
-        renderer.domElement.style.position = 'fixed';
-        renderer.domElement.style.top = '0';
-        renderer.domElement.style.left = '0';
-        renderer.domElement.style.width = '100vw';
-        renderer.domElement.style.height = '100vh';
-        renderer.domElement.style.pointerEvents = 'none';
-        renderer.domElement.style.zIndex = '1';
-        document.body.appendChild(renderer.domElement);
-        return renderer;
+    function updateView(matrix, x, y, z, rotationY, rotationZ) {
+        const radius = Math.hypot(x, z);
+        const distance = Math.hypot(radius, y);
+        const sx = y / distance;
+        const cx = radius / distance;
+        const yaw = rotationY - Math.atan2(x, z);
+        const sy = Math.sin(yaw);
+        const cy = Math.cos(yaw);
+        const sz = Math.sin(rotationZ);
+        const cz = Math.cos(rotationZ);
+
+        // Column-major Rx(pitch) * Ry(yaw) * Rz(roll), translated along camera Z.
+        matrix[0] = cy * cz;
+        matrix[1] = cx * sz + sx * sy * cz;
+        matrix[2] = sx * sz - cx * sy * cz;
+        matrix[4] = -cy * sz;
+        matrix[5] = cx * cz - sx * sy * sz;
+        matrix[6] = sx * cz + cx * sy * sz;
+        matrix[8] = sy;
+        matrix[9] = -sx * cy;
+        matrix[10] = cx * cy;
+        matrix[14] = -distance;
+        matrix[15] = 1;
     }
 
     /**
@@ -264,47 +333,46 @@
      * @param {string | null} forceMode
      */
     async function initParticles(forceMode) {
-        const THREE = await import('../vendor/three.module.min.js');
-
-        const renderer = setupRenderer(THREE);
-
-        const scene = new THREE.Scene();
-        const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 120);
-        camera.position.set(0, 0, 7.5);
-
-        const multiplier = getMultiplier(forceMode);
-        const { particles, material } = createParticleSystem(
-            THREE,
-            Math.round(PARTICLE_COUNT * multiplier)
+        const canvas = document.createElement('canvas');
+        const options = { antialias: true, alpha: true };
+        const gl = /** @type {WebGLRenderingContext | null} */ (
+            canvas.getContext('webgl2', options) || canvas.getContext('webgl', options)
         );
-        scene.add(particles);
+        if (!gl) {
+            throw new Error('WebGL unavailable');
+        }
 
-        const pointer = material.uniforms.pointer.value;
-        const pointerTarget = pointer.clone();
+        const data = createParticleSystem(Math.round(PARTICLE_COUNT * getMultiplier(forceMode)));
+        let uniforms = setupRenderer(gl, data);
+        const view = new Float32Array(16);
+        const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.classList.add('ambient-canvas', 'ambient-quantum-canvas');
+        canvas.setAttribute('aria-hidden', 'true');
+        Object.assign(canvas.style, {
+            position: 'fixed',
+            top: '0',
+            left: '0',
+            width: '100vw',
+            height: '100vh',
+            pointerEvents: 'none',
+            zIndex: '1',
+        });
+        document.body.appendChild(canvas);
 
-        /**
-         * Bolt Optimization:
-         * - What: Track mouse movement with standalone variables and only update the THREE.Vector2 during the rAF render loop.
-         * - Why: The previous implementation updated the THREE.Vector2 `pointerTarget` on every high-frequency `pointermove` event. This forced object mutations outside the paint cycle, which can cause micro-stutters.
-         * - Impact: Measurably reduces main thread overhead by decoupling high-frequency event capture from object mutation, ensuring state updates only happen when the frame is ready to paint.
-         */
-        let lastPointerX = 0.5;
-        let lastPointerY = 0.5;
-        let isPointerDirty = false;
-
-        /**
-         * @param {PointerEvent|MouseEvent} event
-         */
-        const handlePointer = (event) => {
-            lastPointerX = clamp(event.clientX / cachedWidth, 0, 1);
-            lastPointerY = clamp(1 - event.clientY / cachedHeight, 0, 1);
-            isPointerDirty = true;
+        let pointerX = 0.5;
+        let pointerY = 0.5;
+        const target = {
+            x: 0.5,
+            y: 0.5,
+            /** @param {number} x @param {number} y */
+            set(x, y) {
+                this.x = x;
+                this.y = y;
+            },
         };
-        const resetPointer = () => {
-            lastPointerX = 0.5;
-            lastPointerY = 0.5;
-            isPointerDirty = true;
-        };
+        /** @param {PointerEvent} event */
+        const handlePointer = (event) => updatePointerTarget(event, target);
+        const resetPointer = () => target.set(0.5, 0.5);
         window.addEventListener('pointermove', handlePointer, { passive: true });
         window.addEventListener('pointerdown', handlePointer, { passive: true });
         window.addEventListener('pointerup', handlePointer, { passive: true });
@@ -313,23 +381,30 @@
         window.addEventListener('blur', resetPointer);
 
         let ticking = false;
+        const setSize = () => {
+            updateCachedDimensions();
+            canvas.width = Math.floor(cachedWidth * pixelRatio);
+            canvas.height = Math.floor(cachedHeight * pixelRatio);
+            gl.viewport(0, 0, canvas.width, canvas.height);
+            gl.uniformMatrix4fv(
+                uniforms.projection,
+                false,
+                perspective(cachedWidth / cachedHeight)
+            );
+            ticking = false;
+        };
         const resize = () => {
             if (!ticking) {
-                window.requestAnimationFrame(() => {
-                    updateCachedDimensions();
-                    renderer.setSize(cachedWidth, cachedHeight, false);
-                    camera.aspect = cachedWidth / cachedHeight;
-                    camera.updateProjectionMatrix();
-                    ticking = false;
-                });
                 ticking = true;
+                window.requestAnimationFrame(setSize);
             }
         };
-        updateCachedDimensions();
-        renderer.setSize(cachedWidth, cachedHeight, false);
-        camera.aspect = cachedWidth / cachedHeight;
-        camera.updateProjectionMatrix();
-
+        setSize();
+        canvas.addEventListener('webglcontextlost', (event) => event.preventDefault());
+        canvas.addEventListener('webglcontextrestored', () => {
+            uniforms = setupRenderer(gl, data);
+            setSize();
+        });
         window.addEventListener('resize', resize, { passive: true });
 
         if (typeof window.ResizeObserver === 'function') {
@@ -342,6 +417,8 @@
                 ? window.performance.now.bind(window.performance)
                 : () => Date.now();
         let lastTime = perfNow();
+        let rotationY = 0;
+        let rotationZ = 0;
 
         /**
          * @param {number} now
@@ -351,28 +428,24 @@
             lastTime = now;
             const timeSeconds = now * 0.001;
 
-            if (isPointerDirty) {
-                pointerTarget.set(lastPointerX, lastPointerY);
-                isPointerDirty = false;
-            }
-
             const lerpAlpha = clamp(1 - Math.exp(-POINTER_SMOOTHING * delta * 0.06), 0, 1);
-            pointer.lerp(pointerTarget, lerpAlpha);
-            material.uniforms.pointer.value.copy(pointer);
-            material.uniforms.time.value = timeSeconds;
-
-            const pointerOffsetX = (pointer.x - 0.5) * 1.4;
-            const pointerOffsetY = (pointer.y - 0.5) * 1.4;
-
-            particles.rotation.y += delta * 0.00022;
-            particles.rotation.z += delta * 0.00011;
-
-            camera.position.x = Math.sin(timeSeconds * 0.1) * 1.6 + pointerOffsetX * 1.8;
-            camera.position.y = pointerOffsetY * 1.6;
-            camera.position.z = 7.5 + Math.cos(timeSeconds * 0.08) * 0.6;
-            camera.lookAt(0, 0, 0);
-
-            renderer.render(scene, camera);
+            pointerX += (target.x - pointerX) * lerpAlpha;
+            pointerY += (target.y - pointerY) * lerpAlpha;
+            rotationY += delta * 0.00022;
+            rotationZ += delta * 0.00011;
+            updateView(
+                view,
+                Math.sin(timeSeconds * 0.1) * 1.6 + (pointerX - 0.5) * 1.4 * 1.8,
+                (pointerY - 0.5) * 1.4 * 1.6,
+                7.5 + Math.cos(timeSeconds * 0.08) * 0.6,
+                rotationY,
+                rotationZ
+            );
+            gl.clear(gl.COLOR_BUFFER_BIT);
+            gl.uniformMatrix4fv(uniforms.view, false, view);
+            gl.uniform1f(uniforms.time, timeSeconds);
+            gl.uniform2f(uniforms.pointer, pointerX, pointerY);
+            gl.drawArrays(gl.POINTS, 0, data.sizes.length);
             window.requestAnimationFrame(render);
         };
 
